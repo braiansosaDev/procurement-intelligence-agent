@@ -65,3 +65,14 @@ async def test_numeric_amount_in_fixture_is_rejected(session_factory, tmp_path):
     path.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(ValidationError):
         await seed_database(session_factory, fixtures)
+
+
+async def test_unknown_status_in_fixture_is_rejected(session_factory, tmp_path):
+    fixtures = tmp_path / "fixtures"
+    shutil.copytree(FIXTURES, fixtures)
+    path = fixtures / "invoices.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data[0]["status"] = "paid"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValidationError):
+        await seed_database(session_factory, fixtures)
