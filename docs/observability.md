@@ -19,7 +19,8 @@ SDK v5 (OpenTelemetry). APIs verificadas el 2026-12-17:
 | `user_id` | actor demo (`analyst` / `supervisor`) |
 | `trace_name` | `run.start` / `run.resume` |
 | `metadata` | `run_id`, `segment` (ordinal), `app_version`, `prompt_version`, `model`, `scenario` (en evals) |
-| `tags` | `outcome_type`, `status` final del segmento |
+| `tags` | `investigator` (fijos: Langfuse v5 los propaga al abrir la observación y no permite agregarlos después) |
+| salida del span raíz | `status`, `outcome_type`, `error_code` en `output` y `metadata` del span `run.start` (filtrables en Langfuse) |
 
 Los segmentos de un mismo run tienen trace IDs distintos, unidos por `run_id` y `session_id`; no se inventa continuidad de una traza cerrada. El `trace_id` de cada segmento se guarda en `audit_events`.
 

@@ -6,8 +6,8 @@ Cada etapa es un slice vertical que termina con tests y lint en verde y una veri
 |---|---|
 | 0 — Especificación | ✅ Terminada (2026-12-17) |
 | 1 — Bootstrap + dominio determinista | ✅ Terminada (2026-12-17) |
-| 2 — Grafo investigador + primera traza real | ⏭ Siguiente |
-| 3 — Threads, runs, HITL y persistencia durable | Pendiente |
+| 2 — Grafo investigador + primera traza real | ✅ Terminada (2026-12-17) |
+| 3 — Threads, runs, HITL y persistencia durable | ⏭ Siguiente |
 | 4 — Evaluación, métricas y empaquetado | Pendiente |
 | 5 — Presentación | Pendiente |
 
@@ -42,6 +42,10 @@ Cada etapa es un slice vertical que termina con tests y lint en verde y una veri
 - Tablas `threads`, `runs` (`version`, `current_interrupt_id`, `proposal_id`), `incidents`, `audit_events`; índice único parcial de run activo; CAS en transiciones; recuperación al arrancar.
 - Endpoints de [api.md](api.md); resume con unión discriminada; identidad demo `analyst`/`supervisor`.
 - Nodos `ask_clarification`, `prepare_proposal`, `await_approval`, `execute_action`; fingerprint, revalidación e idempotencia.
+- Pendientes detectados en la validación real de la etapa 2:
+  - Errores de configuración del LLM (401/403, modelo inexistente) con código público propio (`llm_misconfigured`), distinto de `llm_unavailable` (hoy una clave inválida se informa como "modelo no disponible").
+  - `get_purchase_order` devuelve también `supplier_code` (hoy la respuesta del agente muestra "Proveedor: ID 1").
+  - Salida de la CLI en UTF-8 aunque se redirija (en Windows sale en cp1252 y los acentos se rompen al pasar por Git Bash).
 - **Tests:** todos los escenarios de HITL, concurrencia, permisos y reinicio de [testing.md](testing.md) §2.
 - **Hecho cuando:** la secuencia R1..R4 de [architecture.md](architecture.md) §6 corre completa por Swagger, con un reinicio del servicio entre la propuesta y la aprobación.
 

@@ -31,6 +31,19 @@ Registro breve: qué se decidió, por qué y qué se descartó. Material directo
 | D25 | `data_version` = SHA-256 del contenido canónico de los registros usados | Detecta cambios reales sin depender de columnas `updated_at` | Timestamps de actualización |
 | D26 | `uv` usa sólo intérpretes del sistema (`python-preference = "only-system"`); Python 3.12 oficial instalado con `py install` | El Control de aplicaciones de Windows bloquea los binarios de Python sin firma que descarga `uv` | Desactivar el control (no corresponde); desarrollar sólo dentro de Docker |
 
+### Etapa 2
+
+| # | Decisión | Por qué | Alternativa descartada |
+|---|---|---|---|
+| D27 | LangChain = `langchain-core` + `langchain-openai`; no se instala el meta-paquete `langchain` | No se usa `create_agent` ni middleware; menos dependencias | Instalar `langchain` sin usarlo |
+| D28 | Una tool por paso (`parallel_tool_calls=False`) | Cada paso del grafo es una decisión explicable; `submit_outcome` nunca llega mezclado con lecturas | Tool calls paralelas |
+| D29 | Al aceptar `submit_outcome` se responde su tool call con un `ToolMessage` y se agrega un `AIMessage` con la respuesta | El historial del thread queda válido para el siguiente run y la vista pública muestra la respuesta | Dejar la tool call sin respuesta |
+| D30 | El grounding numérico controla importes (`ARS`/`$`) y porcentajes contra valores devueltos por las tools | Son las cifras de mayor riesgo; fechas y cantidades chicas generan falsos rechazos | Controlar todo número del texto |
+| D31 | El system prompt no se guarda en el estado: se antepone en cada llamada; `PROMPT_VERSION` va a Langfuse | Cambiar el prompt no exige migrar checkpoints; la traza dice qué versión respondió | Guardarlo como primer mensaje del thread |
+| D32 | `OPENAI_MODEL` sin valor por defecto; se elige con la clave real entre los modelos disponibles que soporten tools con `tool_choice="required"`. Elegido: `gpt-6.2-sol` (verificado 2026-12-17: disponible, acepta `tool_choice="required"` + `parallel_tool_calls=False`; ~US$0,01 por investigación de FC-00482 medido en Langfuse) | No fijar un identificador que puede no existir o cambiar; Sol equilibra calidad y costo para la demo | Hardcodear un modelo; `gpt-6.3-astra` (4× más caro); `gpt-6-luna` (con Chat Completions sólo admite tools sin razonamiento; candidato a comparar en evals) |
+| D33 | En la etapa 2 el grafo corre con `InMemorySaver`; el checkpointer SQLite durable llega en la etapa 3 | La etapa 2 prueba decisiones y tools; la durabilidad se prueba junto con threads y runs | Introducir SQLite de checkpoints antes de tener runs |
+| D34 | Errores de tools como JSON tipado en un `ToolMessage` con `status="error"` (`code`, `message`, `retryable`, `attempts`) | El modelo distingue “no existe” de “falló la integración”; Langfuse los registra como error | Excepciones que cortan el run; texto libre |
+
 ## Simplificaciones respecto de la especificación inicial
 
 | Quitado del MVP | Motivo | Dónde queda |
