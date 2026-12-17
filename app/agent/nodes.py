@@ -1,5 +1,6 @@
 """Graph nodes. Each factory closes over its injected dependencies."""
 
+import asyncio
 import json
 from collections.abc import Awaitable, Callable, Sequence
 from typing import TYPE_CHECKING, Any
@@ -14,6 +15,12 @@ from app.agent.outcome import SUBMIT_OUTCOME_TOOL_NAME, SubmitOutcome, fallback_
 from app.agent.prompts import LIMIT_REACHED_NOTE, REJECTION_TEMPLATE, SYSTEM_PROMPT
 from app.agent.state import AgentState
 from app.agent.validation import validate_outcome
+from app.application.ports import IntegrationError, IntegrationTimeoutError
+from app.domain.errors import (
+    AmbiguousInvoiceReferenceError,
+    InvoiceNotFoundError,
+    ResourceNotFoundError,
+)
 
 if TYPE_CHECKING:
     from app.agent.graph import AgentLimits
@@ -104,6 +111,48 @@ def _ignored_replies(calls: Sequence[dict[str, Any]]) -> list[ToolMessage]:
     ]
 
 
+async def _execute(
+    tool: BaseTool, call: dict[str, Any], config: RunnableConfig, limits: "AgentLimits"
+) -> tuple[dict[str, Any] | None, ToolMessage | None, int]:
+    """Run one tool. Returns ``(output, None, attempts)`` or ``(None, typed_error, attempts)``.
+
+    Only retryable integration failures are retried, with exponential backoff.
+    """
+    attempts = 0
+    while True:
+        attempts += 1
+        try:
+            return await tool.ainvoke(call["args"], config), None, attempts
+        except ValidationError as error:
+            message = "Argumentos inválidos: " + _format_errors(error)
+            return None, _error_message(call, "invalid_arguments", message), attempts
+        except InvoiceNotFoundError as error:
+            return None, _error_message(call, "invoice_not_found", str(error)), attempts
+        except AmbiguousInvoiceReferenceError as error:
+            reply = _error_message(
+                call,
+                "ambiguous_invoice_reference",
+                str(error),
+                candidates=list(error.candidates),
+            )
+            return None, reply, attempts
+        except ResourceNotFoundError as error:
+            return None, _error_message(call, "not_found", str(error)), attempts
+        except IntegrationError as error:
+            if error.retryable and attempts <= limits.tool_max_retries:
+                await asyncio.sleep(limits.tool_retry_backoff_seconds * 2 ** (attempts - 1))
+                continue
+            code = (
+                "integration_timeout"
+                if isinstance(error, IntegrationTimeoutError)
+                else "integration_unavailable"
+            )
+            reply = _error_message(
+                call, code, str(error), retryable=error.retryable, attempts=attempts
+            )
+            return None, reply, attempts
+
+
 def make_tools_node(read_tools: Sequence[BaseTool], limits: "AgentLimits") -> Node:
     tools_by_name = {tool.name: tool for tool in read_tools}
 
@@ -111,7 +160,7 @@ def make_tools_node(read_tools: Sequence[BaseTool], limits: "AgentLimits") -> No
         ai = _last_ai(state)
         assert ai is not None and ai.tool_calls
         call, extras = ai.tool_calls[0], ai.tool_calls[1:]
-        rounds = state.get("tool_rounds", 0) + 1
+        update: dict[str, Any] = {"tool_rounds": state.get("tool_rounds", 0) + 1}
         tool = tools_by_name.get(call["name"])
         if tool is None:
             reply = _error_message(
@@ -120,28 +169,18 @@ def make_tools_node(read_tools: Sequence[BaseTool], limits: "AgentLimits") -> No
                 f"La herramienta '{call['name']}' no existe. "
                 f"Disponibles: {', '.join(tools_by_name)}.",
             )
-            return {"messages": [reply, *_ignored_replies(extras)], "tool_rounds": rounds}
-        try:
-            output = await tool.ainvoke(call["args"], config)
-        except ValidationError as error:
-            reply = _error_message(
-                call,
-                "invalid_arguments",
-                "Argumentos inválidos: " + _format_errors(error),
-            )
-            return {"messages": [reply, *_ignored_replies(extras)], "tool_rounds": rounds}
+            return {**update, "messages": [reply, *_ignored_replies(extras)]}
+        output, error, attempts = await _execute(tool, call, config, limits)
+        if error is not None or output is None:
+            return {**update, "messages": [error, *_ignored_replies(extras)]}
         refs: list[str] = output["evidence_refs"]
         message = ToolMessage(
             content=json.dumps(output, ensure_ascii=False),
             name=call["name"],
             tool_call_id=call["id"],
-            artifact={"evidence_refs": refs, "attempts": 1},
+            artifact={"evidence_refs": refs, "attempts": attempts},
         )
-        update: dict[str, Any] = {
-            "messages": [message, *_ignored_replies(extras)],
-            "evidence_refs": refs,
-            "tool_rounds": rounds,
-        }
+        update |= {"messages": [message, *_ignored_replies(extras)], "evidence_refs": refs}
         if call["name"] == "reconcile_invoice":
             update["reconciliation"] = output["data"]
             update["invoice_number"] = output["data"]["invoice_number"]
