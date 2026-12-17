@@ -44,6 +44,20 @@ Registro breve: qué se decidió, por qué y qué se descartó. Material directo
 | D33 | En la etapa 2 el grafo corre con `InMemorySaver`; el checkpointer SQLite durable llega en la etapa 3 | La etapa 2 prueba decisiones y tools; la durabilidad se prueba junto con threads y runs | Introducir SQLite de checkpoints antes de tener runs |
 | D34 | Errores de tools como JSON tipado en un `ToolMessage` con `status="error"` (`code`, `message`, `retryable`, `attempts`) | El modelo distingue “no existe” de “falló la integración”; Langfuse los registra como error | Excepciones que cortan el run; texto libre |
 
+### Etapa 3
+
+| # | Decisión | Por qué | Alternativa descartada |
+|---|---|---|---|
+| D35 | El resume “reclama” el interrupt con compare-and-set (`waiting_* → running`) **antes** de reanudar el grafo; el segundo resume concurrente recibe 409 sin tocar el grafo | El CAS es el único punto de serialización; el grafo nunca ve dos resumes del mismo interrupt | Validar sólo dentro del grafo |
+| D36 | `reject` y `cancel` también reanudan el grafo, que termina con `Command(goto=END)` y un outcome `cancelled` | El checkpoint no queda con un interrupt pendiente que contamine el próximo run del thread | Marcar `cancelled` sólo en la base |
+| D37 | `X-Demo-User` ausente o desconocido → 401 `unknown_user` | Es falta de identidad, no de permiso (403) | Tratarlo como `analyst` por defecto |
+| D38 | `revise` reinicia `tool_rounds` y `replan_count` del run | Es un nuevo intento pedido por una persona; sin esto la revisión podría quedarse sin presupuesto | Conservar los contadores |
+| D39 | Si ya hay una incidencia abierta para la misma factura y categoría, `execute_action` no escribe y el resultado informa la existente (`already_open=true`) | Cumple la regla de negocio sin convertir un caso esperado en error | Fallar el run |
+| D40 | Errores de configuración del LLM (401, 403, 404 de OpenAI) → código público `llm_misconfigured`; el resto de `openai.APIError` → `llm_unavailable` | Una clave inválida no es una caída; el mensaje orienta a revisar la configuración | Un único código |
+| D41 | Datos cambiados al aprobar: `execute_action` no escribe, guarda la conciliación nueva y vuelve a `agent` (cuenta como replan; agotado → `unable_to_complete`) | Nunca se ejecuta un plan obsoleto; el modelo explica el cambio con datos vigentes | Fallar el run o escribir con advertencia |
+| D42 | Servicios de aplicación sobre stores SQL concretos (`SqlConversationStore`, `SqlIncidentStore`), sin `Protocol` | Hay una sola implementación (regla de AGENTS.md); los tests usan SQLite temporal real | Interfaces de repositorio especulativas |
+| D43 | Tests de API con `httpx.AsyncClient` + `ASGITransport` sobre una app creada con dependencias inyectadas; el `lifespan` real se prueba aparte | Mismo event loop que el resto de los tests async y sin red | `TestClient` síncrono (otro loop y otro hilo para SQLite) |
+
 ## Simplificaciones respecto de la especificación inicial
 
 | Quitado del MVP | Motivo | Dónde queda |
