@@ -2,7 +2,7 @@
 
 import logging
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from typing import Any
 
@@ -35,8 +35,20 @@ class _TraceHandle:
 
 
 class LangfuseObservability:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        *,
+        extra_metadata: Mapping[str, str] | None = None,
+        extra_tags: Sequence[str] = (),
+        environment: str | None = None,
+        extra_callbacks: Sequence[BaseCallbackHandler] = (),
+    ) -> None:
         self._settings = settings
+        self._extra_metadata = dict(extra_metadata or {})
+        self._extra_tags = list(extra_tags)
+        self._environment = environment
+        self._extra_callbacks = list(extra_callbacks)
         self.enabled = bool(settings.langfuse_public_key and settings.langfuse_secret_key)
         self._client: Langfuse | None = None
         if self.enabled:
@@ -49,8 +61,13 @@ class LangfuseObservability:
         else:
             logger.warning("Langfuse no está configurado: las trazas no se envían.")
 
+    @property
+    def client(self) -> Langfuse | None:
+        return self._client
+
     def callbacks(self) -> list[BaseCallbackHandler]:
-        return [CallbackHandler()] if self.enabled else []
+        tracing: list[BaseCallbackHandler] = [CallbackHandler()] if self.enabled else []
+        return [*tracing, *self._extra_callbacks]
 
     @contextmanager
     def trace(
@@ -91,8 +108,10 @@ class LangfuseObservability:
                     "app_version": settings.app_version,
                     "prompt_version": PROMPT_VERSION,
                     "model": settings.openai_model or "",
+                    **self._extra_metadata,
                 },
-                tags=["investigator"],
+                tags=["investigator", *self._extra_tags],
+                environment=self._environment,
             ),
         ):
             yield _TraceHandle(span.trace_id, span)

@@ -3,6 +3,7 @@ from pathlib import Path
 from app.agent.runner import run_turn
 from app.composition import create_agent_app
 from app.config import Settings
+from app.infrastructure.observability import LangfuseObservability
 from tests.support.agent import reconcile_482, submit_482
 from tests.support.scripted_model import ScriptedChatModel
 
@@ -25,3 +26,13 @@ async def test_composition_wires_a_working_agent(tmp_path, seeded_session_factor
     await app.aclose()
     assert result.status == "completed" and result.trace_id is None
     assert result.outcome["outcome_type"] == "answer"
+
+
+async def test_composition_uses_injected_observability(tmp_path, seeded_session_factory):
+    settings = Settings(
+        _env_file=None, business_db_path=tmp_path / "business.db", data_dir=Path("data")
+    )
+    obs = LangfuseObservability(settings, extra_tags=["eval"])
+    app = await create_agent_app(settings, model=ScriptedChatModel(script=[]), observability=obs)
+    await app.aclose()
+    assert app.observability is obs

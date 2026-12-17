@@ -30,9 +30,16 @@ async def seeded_session_factory(
     return session_factory
 
 
+def should_isolate(node: pytest.Item) -> bool:
+    """Evaluations are the only tests allowed to read the real credentials (D56)."""
+    return node.get_closest_marker("eval") is None
+
+
 @pytest.fixture(autouse=True)
-def isolate_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+def isolate_environment(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
     """Empty credentials win over any real ``.env``: tests never reach OpenAI or Langfuse."""
+    if not should_isolate(request.node):
+        return
     for name in (
         "OPENAI_API_KEY",
         "OPENAI_MODEL",

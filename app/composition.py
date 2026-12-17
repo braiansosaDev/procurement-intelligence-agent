@@ -47,6 +47,7 @@ async def create_agent_app(
     model: BaseChatModel | None = None,
     checkpointer: BaseCheckpointSaver | None = None,
     today: Callable[[], date] = date.today,
+    observability: LangfuseObservability | None = None,
 ) -> AgentApp:
     chat_model = model if model is not None else create_chat_model(settings)
     faults = parse_fault_injection(settings.fault_injection)  # fail before opening resources
@@ -73,7 +74,7 @@ async def create_agent_app(
         incidents=incidents,
         checkpointer=saver,
     )
-    observability = LangfuseObservability(settings)
+    observability = observability or LangfuseObservability(settings)
     conversations = ConversationService(
         SqlConversationStore(session_factory),
         graph,
