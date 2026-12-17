@@ -34,3 +34,13 @@ def test_domain_depends_only_on_stdlib_and_itself():
             if root in FORBIDDEN_ROOTS or outside_domain or module == "app":
                 offenders.append(f"{path}: {module}")
     assert offenders == []
+
+
+def test_app_never_imports_evaluations():
+    offenders = [
+        f"{path}: {module}"
+        for path in sorted(Path("app").rglob("*.py"))
+        for module in _imported_modules(path)
+        if module.split(".")[0] == "evaluations"
+    ]
+    assert offenders == []
