@@ -8,6 +8,8 @@ from langgraph.types import Command
 
 from app.agent.runner import Observability, SegmentResult, SegmentStatus, run_segment
 from app.application.errors import ConflictError, ForbiddenError, NotFoundError
+from app.application.incidents import IncidentService
+from app.domain.incidents import Incident
 from app.domain.runs import RESUME_ALLOWED, RESUME_ROLES, RunStatus
 from app.infrastructure.db.conversation_store import RunRecord, SqlConversationStore, ThreadRecord
 
@@ -26,7 +28,9 @@ class ConversationService:
         graph: CompiledStateGraph,
         observability: Observability,
         recursion_limit: int,
+        incidents: IncidentService | None = None,
     ) -> None:
+        self._incidents = incidents
         self._store = store
         self._graph = graph
         self._observability = observability
@@ -39,8 +43,12 @@ class ConversationService:
             raise ForbiddenError("forbidden", "Sólo un analista puede crear threads.")
         return await self._store.create_thread(title=title, owner=actor)
 
-    async def list_threads(self, *, actor: str, limit: int, offset: int) -> list[ThreadRecord]:
-        return await self._store.list_threads(owner=actor, limit=limit, offset=offset)
+    async def list_threads(
+        self, *, actor: str, limit: int, offset: int
+    ) -> list[tuple[ThreadRecord, RunRecord | None]]:
+        threads = await self._store.list_threads(owner=actor, limit=limit, offset=offset)
+        active = await self._store.active_runs(thread.id for thread in threads)
+        return [(thread, active.get(thread.id)) for thread in threads]
 
     async def get_thread(
         self, *, actor: str, thread_id: str
@@ -75,6 +83,16 @@ class ConversationService:
         if run is None:
             raise NotFoundError("run_not_found", "El run no existe.")
         return run
+
+    async def get_incident(self, *, actor: str, incident_id: str) -> Incident:
+        """Supervisors read any incident; analysts only those of their own threads."""
+        assert self._incidents is not None
+        incident = await self._incidents.get(incident_id)
+        if actor != "supervisor":
+            thread = await self._store.get_thread(incident.thread_id)
+            if thread is None or thread.owner != actor:
+                raise NotFoundError("incident_not_found", "La incidencia no existe.")
+        return incident
 
     async def _visible_thread(self, actor: str, thread_id: str) -> ThreadRecord:
         thread = await self._store.get_thread(thread_id)

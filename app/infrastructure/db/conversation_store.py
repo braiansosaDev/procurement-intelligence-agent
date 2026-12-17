@@ -126,6 +126,15 @@ class SqlConversationStore:
             row = (await session.scalars(query)).first()
             return _run_record(row) if row else None
 
+    async def active_runs(self, thread_ids: Iterable[str]) -> dict[str, RunRecord]:
+        """Active run per thread, in one query (at most one exists per thread)."""
+        query = select(RunRow).where(
+            RunRow.thread_id.in_(list(thread_ids)),
+            RunRow.status.in_([status.value for status in ACTIVE_STATUSES]),
+        )
+        async with self._session_factory() as session:
+            return {row.thread_id: _run_record(row) for row in (await session.scalars(query))}
+
     async def create_run(self, *, thread_id: str, message: str, created_by: str) -> RunRecord:
         now = _now()
         row = RunRow(

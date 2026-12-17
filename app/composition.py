@@ -75,6 +75,10 @@ async def create_agent_app(
     )
     observability = LangfuseObservability(settings)
     conversations = ConversationService(
-        SqlConversationStore(session_factory), graph, observability, settings.recursion_limit
+        SqlConversationStore(session_factory),
+        graph,
+        observability,
+        settings.recursion_limit,
+        incidents,
     )
     return AgentApp(graph, observability, settings, engine, incidents, conversations)

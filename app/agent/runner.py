@@ -14,6 +14,8 @@ from langgraph.errors import GraphRecursionError
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command, Interrupt
 
+from app.config import ConfigurationError
+
 logger = logging.getLogger(__name__)
 
 ERROR_MESSAGES: dict[str, str] = {
@@ -86,6 +88,9 @@ def _public_error(code: str) -> dict[str, str]:
 def _classify(error: Exception, run_id: str) -> dict[str, str]:
     if isinstance(error, GraphRecursionError):
         return _public_error("recursion_limit")
+    if isinstance(error, ConfigurationError):
+        logger.warning("El LLM no está configurado (run %s).", run_id)
+        return _public_error("llm_misconfigured")
     if isinstance(
         error,
         openai.AuthenticationError | openai.PermissionDeniedError | openai.NotFoundError,

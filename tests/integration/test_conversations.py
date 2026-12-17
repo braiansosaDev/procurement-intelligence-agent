@@ -280,7 +280,7 @@ async def test_roles_on_threads_and_runs(build_service, seeded_session_factory):
     with pytest.raises(NotFoundError):
         await service.get_run(actor="supervisor", run_id="missing")
     listed = await service.list_threads(actor="analyst", limit=10, offset=0)
-    assert [t.id for t in listed] == [thread.id]
+    assert [(t.id, active.id) for t, active in listed] == [(thread.id, run.id)]
     assert await service.list_threads(actor="supervisor", limit=10, offset=0) == []
 
 
