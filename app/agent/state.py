@@ -20,3 +20,5 @@ class AgentState(MessagesState):
     tool_rounds: int
     replan_count: int
     outcome: dict | None
+    proposal: dict | None
+    approval: dict | None

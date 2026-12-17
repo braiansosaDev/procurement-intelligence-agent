@@ -11,12 +11,15 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph.state import CompiledStateGraph
+from langgraph.types import Command, GraphOutput
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agent.graph import AgentLimits, build_graph
 from app.agent.tools import build_read_tools
+from app.application.incidents import IncidentService
 from app.application.reconciliation_service import ReconciliationService
 from app.infrastructure.db.erp_repository import SqlErpRepository
+from app.infrastructure.db.incident_store import SqlIncidentStore
 from app.infrastructure.fault_injection import FaultInjectingErpReader, parse_fault_injection
 from app.infrastructure.policy_store import PolicyStore
 from tests.support.scripted_model import tool_call
@@ -42,6 +45,27 @@ def submit_482() -> AIMessage:
             "outcome_type": "answer",
             "invoice_number": "FC-00482",
             "evidence_refs": ["invoice:FC-00482", "po:OC-1001", "receipt:REC-2001"],
+        },
+    )
+
+
+PROPOSED_ACTION_482 = {
+    "type": "create_incident",
+    "invoice_number": "FC-00482",
+    "category": "reconciliation_discrepancy",
+    "reason": "El precio facturado supera al de la OC.",
+}
+
+
+def propose_482() -> AIMessage:
+    return tool_call(
+        "submit_outcome",
+        {
+            "answer": "Propongo registrar una incidencia por las diferencias de la conciliación.",
+            "outcome_type": "proposed_action",
+            "invoice_number": "FC-00482",
+            "evidence_refs": ["invoice:FC-00482", "po:OC-1001"],
+            "proposed_action": PROPOSED_ACTION_482,
         },
     )
 
@@ -85,10 +109,13 @@ def make_test_graph(
         policies=PolicyStore.from_directory(Path("data/policies")),
         today=lambda: TEST_TODAY,
     )
+    reconciliation = ReconciliationService(erp)
     return build_graph(
         model=model,
         read_tools=tools,
         limits=limits,
+        reconciliation=reconciliation,
+        incidents=IncidentService(SqlIncidentStore(session_factory)),
         checkpointer=checkpointer or InMemorySaver(),
     )
 
@@ -100,6 +127,18 @@ async def ask(
     return await graph.ainvoke(
         {"messages": [HumanMessage(message)], "run_id": run_id},
         {"configurable": {"thread_id": thread_id}},
+        durability="sync",
+    )
+
+
+async def resume(
+    graph: CompiledStateGraph, decision: dict[str, Any], *, thread_id: str = "t1"
+) -> GraphOutput:
+    """Resume the interrupted run of a thread with a decision."""
+    return await graph.ainvoke(
+        Command(resume=decision),
+        {"configurable": {"thread_id": thread_id}},
+        version="v2",
         durability="sync",
     )
 

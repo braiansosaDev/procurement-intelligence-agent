@@ -12,10 +12,12 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.agent.graph import AgentLimits, build_graph
 from app.agent.tools import build_read_tools
+from app.application.incidents import IncidentService
 from app.application.ports import ErpReader
 from app.application.reconciliation_service import ReconciliationService
 from app.config import Settings
 from app.infrastructure.db.erp_repository import SqlErpRepository
+from app.infrastructure.db.incident_store import SqlIncidentStore
 from app.infrastructure.db.session import create_engine, create_session_factory
 from app.infrastructure.fault_injection import FaultInjectingErpReader, parse_fault_injection
 from app.infrastructure.llm import create_chat_model
@@ -29,6 +31,7 @@ class AgentApp:
     observability: LangfuseObservability
     settings: Settings
     engine: AsyncEngine
+    incidents: IncidentService
 
     async def aclose(self) -> None:
         await self.engine.dispose()
@@ -45,12 +48,15 @@ async def create_agent_app(
     chat_model = model if model is not None else create_chat_model(settings)
     faults = parse_fault_injection(settings.fault_injection)  # fail before opening resources
     engine = create_engine(settings.business_db_path)
-    erp: ErpReader = SqlErpRepository(create_session_factory(engine))
+    session_factory = create_session_factory(engine)
+    erp: ErpReader = SqlErpRepository(session_factory)
     if faults:
         erp = FaultInjectingErpReader(erp, faults)
+    reconciliation = ReconciliationService(erp)
+    incidents = IncidentService(SqlIncidentStore(session_factory))
     tools = build_read_tools(
         erp=erp,
-        reconciliation=ReconciliationService(erp),
+        reconciliation=reconciliation,
         policies=PolicyStore.from_directory(settings.data_dir / "policies"),
         today=today,
     )
@@ -58,6 +64,8 @@ async def create_agent_app(
         model=chat_model,
         read_tools=tools,
         limits=AgentLimits.from_settings(settings),
+        reconciliation=reconciliation,
+        incidents=incidents,
         checkpointer=checkpointer or InMemorySaver(),
     )
-    return AgentApp(graph, LangfuseObservability(settings), settings, engine)
+    return AgentApp(graph, LangfuseObservability(settings), settings, engine, incidents)
