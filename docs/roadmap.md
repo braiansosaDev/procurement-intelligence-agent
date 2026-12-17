@@ -1,25 +1,25 @@
 # Plan de implementación por etapas
 
-Cada etapa es un slice vertical que termina con tests y lint en verde y una verificación concreta. No se pasa a la siguiente sin confirmación. Antes de cada etapa se escribe su plan detallado (`stage-N-*.md`, tareas TDD cortas).
+Cada etapa es un slice vertical que termina con tests y lint en verde y una verificación concreta. No se pasa a la siguiente sin confirmación. Antes de cada etapa se escribe su plan detallado en [`superpowers/plans/`](superpowers/plans/) (`YYYY-MM-DD-stage-N-<tema>.md`, tareas TDD cortas).
 
 | Etapa | Estado |
 |---|---|
 | 0 — Especificación | ✅ Terminada (2026-12-17) |
-| 1 — Bootstrap + dominio determinista | ⏭ Siguiente |
-| 2 — Grafo investigador + primera traza real | Pendiente |
+| 1 — Bootstrap + dominio determinista | ✅ Terminada (2026-12-17) |
+| 2 — Grafo investigador + primera traza real | ⏭ Siguiente |
 | 3 — Threads, runs, HITL y persistencia durable | Pendiente |
 | 4 — Evaluación, métricas y empaquetado | Pendiente |
 | 5 — Presentación | Pendiente |
 
 ## Etapa 0 — Especificación
 
-- Revisión de la especificación contra el challenge; correcciones y simplificaciones aplicadas ([decisions.md](../decisions.md)).
+- Revisión de la especificación contra el challenge; correcciones y simplificaciones aplicadas ([decisions.md](decisions.md)).
 - `AGENTS.md` mínimo y agnóstico del agente de desarrollo; contexto en `docs/`.
 
 ## Etapa 1 — Bootstrap + dominio determinista (offline, sin LLM)
 
 - `uv` + Python 3.12, `pyproject.toml` con rangos compatibles, `uv.lock`, Ruff, pytest, `.env.example`, `.gitignore`, `app/config.py` (pydantic-settings).
-- Fixtures JSON sintéticas y 4 políticas Markdown; cada escenario de [testing.md](../testing.md) §2 tiene al menos una factura que lo dispara (FC-00482 incluida).
+- Fixtures JSON sintéticas y 4 políticas Markdown; cada escenario de [testing.md](testing.md) §2 tiene al menos una factura que lo dispara (FC-00482 incluida).
 - SQLAlchemy async + `business.db`; `cli seed` idempotente y `cli reset-demo` opt-in.
 - `Money` + motor de conciliación por línea/SKU (`matched | discrepant | insufficient_evidence`, discrepancias tipadas, evidencia, reglas, limitaciones, `data_version`).
 - Búsqueda de políticas por keywords con IDs de fragmento.
@@ -40,10 +40,10 @@ Cada etapa es un slice vertical que termina con tests y lint en verde y una veri
 
 - `AsyncSqliteSaver` en `checkpoints.db`, `durability="sync"`, abierto en el `lifespan`.
 - Tablas `threads`, `runs` (`version`, `current_interrupt_id`, `proposal_id`), `incidents`, `audit_events`; índice único parcial de run activo; CAS en transiciones; recuperación al arrancar.
-- Endpoints de [api.md](../api.md); resume con unión discriminada; identidad demo `analyst`/`supervisor`.
+- Endpoints de [api.md](api.md); resume con unión discriminada; identidad demo `analyst`/`supervisor`.
 - Nodos `ask_clarification`, `prepare_proposal`, `await_approval`, `execute_action`; fingerprint, revalidación e idempotencia.
-- **Tests:** todos los escenarios de HITL, concurrencia, permisos y reinicio de [testing.md](../testing.md) §2.
-- **Hecho cuando:** la secuencia R1..R4 de [architecture.md](../architecture.md) §6 corre completa por Swagger, con un reinicio del servicio entre la propuesta y la aprobación.
+- **Tests:** todos los escenarios de HITL, concurrencia, permisos y reinicio de [testing.md](testing.md) §2.
+- **Hecho cuando:** la secuencia R1..R4 de [architecture.md](architecture.md) §6 corre completa por Swagger, con un reinicio del servicio entre la propuesta y la aprobación.
 
 ## Etapa 4 — Evaluación, métricas y empaquetado
 
