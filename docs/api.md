@@ -51,10 +51,26 @@ Formato único: `{"error": {"code": "run_active", "message": "...", "details": {
 
 | HTTP | Cuándo |
 |---|---|
+| 401 | `X-Demo-User` ausente o desconocido (`unknown_user`) |
 | 404 | Thread, run o incidencia inexistente o ajeno |
 | 409 | Run activo en el thread, interrupt/propuesta vencidos o ya respondidos, transición inválida, conflicto de idempotencia |
 | 422 | Payload inválido |
 | 403 | Rol sin permiso para la acción |
+
+Códigos `error.code` de las respuestas HTTP de error:
+
+| HTTP | Códigos |
+|---|---|
+| 401 | `unknown_user` |
+| 403 | `forbidden` |
+| 404 | `thread_not_found`, `run_not_found`, `incident_not_found`, `not_found` (ruta inexistente) |
+| 409 | `run_active` (con `details.active_run_id`), `run_state_changed`, `invalid_resume_type`, `interrupt_mismatch`, `proposal_mismatch`, `idempotency_conflict` |
+| 422 | `invalid_request` (con `details.errors`: `loc`, `message`, `type`, sin el valor enviado) |
+| 500 | `internal_error` |
+
+Los threads son visibles sólo para su dueño (`analyst`): el `supervisor` no los lista y recibe 404 al pedirlos, pero sí lee cualquier run e incidencia por ID. `GET /health` responde 503 con `"status": "degraded"` si falla alguna de las dos bases.
+
+Códigos `error.code` dentro de un run `failed`: `recursion_limit`, `llm_unavailable`, `llm_misconfigured`, `internal_error`, `needs_manual_recovery` (run que quedó en `running` tras un reinicio sin checkpoint recuperable).
 
 **HTTP de error vs. run terminal:** si el run llegó a crearse, la respuesta es 201/200 con el run en su estado (`completed` con `outcome_type=unable_to_complete` para fallas de negocio esperadas; `failed` con `error.code` público para fallas del agente). Los códigos HTTP de error quedan para requests que no pudieron iniciar o reanudar un run. Nunca se devuelve stack trace.
 

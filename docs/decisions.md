@@ -57,6 +57,11 @@ Registro breve: qué se decidió, por qué y qué se descartó. Material directo
 | D41 | Datos cambiados al aprobar: `execute_action` no escribe, guarda la conciliación nueva y vuelve a `agent` (cuenta como replan; agotado → `unable_to_complete`) | Nunca se ejecuta un plan obsoleto; el modelo explica el cambio con datos vigentes | Fallar el run o escribir con advertencia |
 | D42 | Servicios de aplicación sobre stores SQL concretos (`SqlConversationStore`, `SqlIncidentStore`), sin `Protocol` | Hay una sola implementación (regla de AGENTS.md); los tests usan SQLite temporal real | Interfaces de repositorio especulativas |
 | D43 | Tests de API con `httpx.AsyncClient` + `ASGITransport` sobre una app creada con dependencias inyectadas; el `lifespan` real se prueba aparte | Mismo event loop que el resto de los tests async y sin red | `TestClient` síncrono (otro loop y otro hilo para SQLite) |
+| D44 | La API arranca sin credenciales del LLM: `UnconfiguredChatModel` falla al usarse y el run termina `failed` con `llm_misconfigured`. El CLI `ask` sigue exigiendo la configuración | `/health`, lecturas y recuperación no dependen de OpenAI; el arranque de verificación no puede llamar al LLM | Abortar el arranque de la API si falta la clave |
+| D45 | Un thread es visible sólo para su dueño (`analyst`); el `supervisor` lee runs e incidencias por ID pero no threads (404) | Respeta la tabla de api.md §2 sin inventar permisos nuevos | Dar al supervisor lectura global |
+| D46 | Dentro del grafo, `await_approval`/`ask_clarification` repiten la verificación de rol (`RESUME_ROLES`) y de `proposal_id`; `interrupt()` devuelve un `ResumeDecision` ya validado | Defensa en profundidad: aunque el servicio falle, el grafo no escribe con una decisión inválida (invariante 3) | Confiar sólo en el servicio |
+| D47 | Al reanudar una aclaración o una revisión se agrega al historial el texto del asistente antes del mensaje humano | Mensajes válidos para el modelo y vista pública coherente (pregunta/propuesta visibles) | Dejar sólo ToolMessage + HumanMessage |
+| D48 | `GET /health` responde 503 con `status=degraded` si falla `business.db` o `checkpoints.db` | Un healthcheck de contenedor necesita un código distinto de 200 | Responder siempre 200 |
 
 ## Simplificaciones respecto de la especificación inicial
 
@@ -72,4 +77,4 @@ Registro breve: qué se decidió, por qué y qué se descartó. Material directo
 
 langgraph 1.3.4 · langchain 1.7.0 (requiere langgraph ≥1.3.2,<1.4) · langchain-core 1.9.5 · langchain-openai 1.8.10 · langgraph-checkpoint-sqlite 3.2.0 · langfuse 5.3.0 · fastapi 0.168.1 · pydantic 2.14.4 · sqlalchemy 2.1.10 · aiosqlite 0.22.1 · uvicorn 0.58.0 · pytest 9.2.0 · pytest-asyncio 1.5.0 · ruff 0.17.7. Todas compatibles con Python 3.12.
 
-Pendiente de confirmar contra el lock en la etapa 3: construcción exacta de `AsyncSqliteSaver` y si requiere `setup()`.
+Etapa 3, confirmado contra el lock: `AsyncSqliteSaver.from_conn_string(path)` es un context manager asíncrono que abre la conexión; crea sus tablas solo en el primer uso (`setup()` es interno, no se llama a mano). `httpx 0.29.0` (dev) y `langgraph-checkpoint-sqlite 3.2.0`. `interrupt(..., response_schema=<modelo Pydantic>)` devuelve el modelo ya validado.

@@ -14,6 +14,7 @@ from app.application.reconciliation_service import ReconciliationService
 from app.composition import create_agent_app
 from app.config import ConfigurationError, Settings
 from app.domain.errors import AmbiguousInvoiceReferenceError, InvoiceNotFoundError
+from app.infrastructure.checkpoints import delete_checkpoints, open_checkpointer
 from app.infrastructure.db.erp_repository import SqlErpRepository
 from app.infrastructure.db.session import create_engine, create_schema, create_session_factory
 from app.infrastructure.seed import SeedReport, reset_demo, seed_database
@@ -40,6 +41,7 @@ async def _reset_demo(settings: Settings) -> int:
         report = await reset_demo(
             engine, create_session_factory(engine), settings.data_dir / "fixtures"
         )
+        delete_checkpoints(settings.checkpoints_db_path)  # their threads are gone with the reset
         print(_format_report(report))
     finally:
         await engine.dispose()
@@ -85,22 +87,24 @@ def _run_summary(result: AgentRunResult) -> dict[str, Any]:
 
 
 async def _ask(settings: Settings, message: str, thread_id: str) -> int:
-    try:
-        app = await create_agent_app(settings)
-    except (ConfigurationError, ValueError) as error:
-        print(str(error), file=sys.stderr)
-        return 1
-    try:
-        result = await run_turn(
-            app.graph,
-            thread_id=thread_id,
-            message=message,
-            actor="analyst",
-            observability=app.observability,
-            recursion_limit=settings.recursion_limit,
-        )
-    finally:
-        await app.aclose()
+    # Durable checkpoints: running ``ask --thread T`` again continues the same thread.
+    async with open_checkpointer(settings.checkpoints_db_path) as checkpointer:
+        try:
+            app = await create_agent_app(settings, checkpointer=checkpointer)
+        except (ConfigurationError, ValueError) as error:
+            print(str(error), file=sys.stderr)
+            return 1
+        try:
+            result = await run_turn(
+                app.graph,
+                thread_id=thread_id,
+                message=message,
+                actor="analyst",
+                observability=app.observability,
+                recursion_limit=settings.recursion_limit,
+            )
+        finally:
+            await app.aclose()
     if result.outcome is not None:
         print(result.outcome["answer"], end="\n\n")
     elif result.interrupt is not None:

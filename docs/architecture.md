@@ -75,7 +75,7 @@ flowchart TD
     FAIL --> END
 ```
 
-> **Etapa 2:** el grafo implementado cubre `init_run → agent ⇄ tools → validate → finalize`. Las fallas terminales (límite de recursión, LLM no disponible, error interno) las mapea el `runner` a códigos públicos; el nodo `fail`, los interrupts (`ask_clarification`, `await_approval`), `prepare_proposal` y `execute_action` llegan en la etapa 3.
+> **Implementación (etapa 3):** no existe un nodo `fail`: las fallas terminales (límite de recursión, LLM no disponible o mal configurado, error interno) las mapea `run_segment` en `runner.py` a códigos públicos y el servicio de aplicación marca el run `failed`. `ask_clarification`, `await_approval` y `execute_action` devuelven `Command(goto=...)`. Al responder una aclaración o pedir una revisión, el nodo agrega el texto del asistente (`answer` del outcome) antes del mensaje humano, para que el historial público se lea como conversación. Dentro del grafo, cada nodo con `interrupt()` vuelve a verificar que el rol del actor corresponda a la decisión (`RESUME_ROLES`) y que el `proposal_id` sea el vigente.
 
 Rechazo y cancelación no pasan por el grafo como rutas de negocio: el servicio de aplicación reanuda con `{"type": "reject"|"cancel"}`, `await_approval`/`ask_clarification` devuelven `Command(goto=END)` con un outcome `cancelled` y cero efectos.
 
