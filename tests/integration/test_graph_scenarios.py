@@ -134,8 +134,8 @@ async def test_proposal_is_validated_but_not_executed(seeded_session_factory):
     assert state["outcome"]["outcome_type"] == "proposed_action"
     assert state["outcome"]["proposed_action"]["category"] == "reconciliation_discrepancy"
     async with seeded_session_factory() as session:
-        tables = (await session.execute(text("SELECT name FROM sqlite_master"))).scalars().all()
-    assert "incidents" not in tables
+        count = (await session.execute(text("SELECT count(*) FROM incidents"))).scalar_one()
+    assert count == 0
 
 
 async def test_proposal_without_matching_reconciliation_is_rejected(seeded_session_factory):
