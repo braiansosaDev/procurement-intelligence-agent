@@ -1,7 +1,7 @@
 from decimal import Decimal
 from types import SimpleNamespace
 
-from evaluations.langfuse_sync import fetch_costs, post_scores
+from evaluations.langfuse_sync import fetch_costs, measured_costs, post_scores
 from evaluations.runner import ScenarioResult, StepResult
 
 
@@ -112,3 +112,15 @@ def test_missing_cost_details_stay_none_instead_of_zero():
 def test_client_errors_become_none():
     fake = FakeLangfuse(error=RuntimeError("langfuse down"))
     assert fetch_costs(fake, ["t1", "t2"], sleep=lambda _: None) == {"t1": None, "t2": None}
+
+
+def test_segments_without_llm_calls_cost_zero_without_querying_langfuse():
+    # An approval or rejection resume executes no LLM call: its trace has no generations,
+    # so its cost is a known zero, not "not available".
+    llm_step = step(1, "t1")
+    llm_step.tokens = 120
+    approval = step(2, "t2")  # tokens == 0
+    fake = FakeLangfuse(generations={"t1": [[{"cost_details": {"total": 0.004}}]]})
+    costs = measured_costs(fake, [scenario_result([llm_step, approval])], sleep=lambda _: None)
+    assert costs == {"t1": Decimal("0.004"), "t2": Decimal("0")}
+    assert [c["trace_id"] for c in fake.calls] == ["t1"]

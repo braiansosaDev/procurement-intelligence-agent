@@ -10,7 +10,7 @@ import pytest
 from app.config import Settings
 from app.infrastructure.observability import LangfuseObservability
 from evaluations.dataset import load_scenarios
-from evaluations.langfuse_sync import fetch_costs, post_scores
+from evaluations.langfuse_sync import measured_costs, post_scores
 from evaluations.metrics import compute_metrics
 from evaluations.report import write_report
 from evaluations.runner import ScenarioResult, run_scenario
@@ -64,8 +64,7 @@ async def test_evaluation_suite(tmp_path: Path) -> None:
     client = LangfuseObservability(settings).client
     assert client is not None
     post_scores(client, results)
-    trace_ids = {t for result in results for step in result.steps for t in step.segment_trace_ids}
-    costs = await asyncio.to_thread(fetch_costs, client, trace_ids)
+    costs = await asyncio.to_thread(measured_costs, client, results)
     metrics = compute_metrics(results, costs_by_trace=costs)
 
     limitations = list(STATIC_LIMITATIONS)

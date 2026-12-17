@@ -83,3 +83,38 @@ def fetch_costs(
         trace_id: _trace_cost(client, trace_id, attempts, delay_seconds, sleep)
         for trace_id in dict.fromkeys(trace_ids)
     }
+
+
+def measured_costs(
+    client: Any,
+    results: Sequence[ScenarioResult],
+    *,
+    attempts: int = 6,
+    delay_seconds: float = 5.0,
+    sleep: Callable[[float], None] = time.sleep,
+) -> dict[str, Decimal | None]:
+    """Cost of every segment trace of the results.
+
+    A segment that made no LLM call (zero tokens measured locally, e.g. an approval or a
+    rejection resume) has no generations in Langfuse: its cost is a known zero and Langfuse
+    is not queried for it. The rest comes from ``fetch_costs``.
+    """
+    llm_free = {
+        trace
+        for result in results
+        for step in result.steps
+        if step.tokens == 0
+        for trace in step.segment_trace_ids
+    }
+    with_llm = [
+        trace
+        for result in results
+        for step in result.steps
+        if step.tokens > 0
+        for trace in step.segment_trace_ids
+    ]
+    costs: dict[str, Decimal | None] = dict.fromkeys(llm_free - set(with_llm), Decimal("0"))
+    costs.update(
+        fetch_costs(client, with_llm, attempts=attempts, delay_seconds=delay_seconds, sleep=sleep)
+    )
+    return costs
