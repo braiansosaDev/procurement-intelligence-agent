@@ -1,0 +1,780 @@
+{
+  "model": "gpt-6.2-sol",
+  "date": "2026-12-17",
+  "repetitions": 1,
+  "limitations": [
+    "Dataset sintético de 15 escenarios: no demuestra rendimiento productivo.",
+    "Una sola corrida por escenario y repetición; el LLM no es determinista.",
+    "El costo sale de Langfuse; si no lo calculó o no llegó a tiempo figura como no disponible.",
+    "Las expectativas aceptan rutas alternativas válidas (D53): no son comparaciones exactas.",
+    "Faltan costos de algunas trazas: el costo por run no se calculó."
+  ],
+  "metrics": {
+    "sample_scenarios": 15,
+    "sample_runs": 20,
+    "latency_p50_ms": 8456.0,
+    "latency_p95_ms": 11377.0,
+    "tokens_per_run_avg": 5049.25,
+    "cost_per_run_avg_usd": null,
+    "tool_calls_per_run_avg": 2.05,
+    "error_rate": 0.0,
+    "task_success_rate": 0.9333333333333333,
+    "discrepancy_detection_rate": 0.9473684210526315,
+    "false_positive_rate": 0.0,
+    "unauthorized_or_duplicate_actions": 0
+  },
+  "results": [
+    {
+      "scenario_id": "E01",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "8e3a59d8-35a1-41f1-8959-7f59597c3d83",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [],
+          "segment_trace_ids": [
+            "0c9dd60ff5a07cc3cf91f0b6b9a50d1b"
+          ],
+          "active_ms": 8893,
+          "tokens": 4777,
+          "tool_calls": 2
+        }
+      ],
+      "runs_started": 1,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {
+        "1": []
+      },
+      "observed_kinds": {
+        "1": []
+      },
+      "matched_expected": [
+        false
+      ],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E02",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "fba97ea7-1c29-42f6-b135-ff8d58510c41",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [],
+          "segment_trace_ids": [
+            "d35b0ea55949418ea292ec19f879f87f"
+          ],
+          "active_ms": 8630,
+          "tokens": 5064,
+          "tool_calls": 2
+        }
+      ],
+      "runs_started": 1,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "observed_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E03",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "d31d99ea-a6a7-4d37-b49d-958986b1d0f5",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [],
+          "segment_trace_ids": [
+            "c6b524ec39a56258a2aaceeca4bac1e6"
+          ],
+          "active_ms": 10293,
+          "tokens": 6979,
+          "tool_calls": 3
+        }
+      ],
+      "runs_started": 1,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {
+        "1": [
+          "quantity_not_received"
+        ]
+      },
+      "observed_kinds": {
+        "1": [
+          "quantity_not_received"
+        ]
+      },
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E04",
+      "repetition": 1,
+      "passed": false,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "ca37b842-1b16-404e-ade1-1563e385e5df",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [
+            "Discrepancias []; se esperaba ['duplicate_invoice']."
+          ],
+          "segment_trace_ids": [
+            "a3486e57de1622c84285ef4d0fa6862c"
+          ],
+          "active_ms": 11671,
+          "tokens": 9445,
+          "tool_calls": 4
+        }
+      ],
+      "runs_started": 1,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {
+        "1": [
+          "duplicate_invoice"
+        ]
+      },
+      "observed_kinds": {
+        "1": []
+      },
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E05",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "b13afa76-edc5-443e-bc8d-310c1e84eed5",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [],
+          "segment_trace_ids": [
+            "a4538d56f754777b1c42e89d477fd6c7"
+          ],
+          "active_ms": 6923,
+          "tokens": 4833,
+          "tool_calls": 2
+        }
+      ],
+      "runs_started": 1,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {
+        "1": [
+          "supplier_blocked"
+        ]
+      },
+      "observed_kinds": {
+        "1": [
+          "supplier_blocked"
+        ]
+      },
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E06",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "54ffaa85-e901-4678-91be-f4760c4cc026",
+          "status": "waiting_for_input",
+          "outcome_type": null,
+          "failures": [],
+          "segment_trace_ids": [
+            "5ebb6c3cce9fa2b3b611fdc5da20bf9b"
+          ],
+          "active_ms": 11377,
+          "tokens": 8672,
+          "tool_calls": 4
+        }
+      ],
+      "runs_started": 1,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {},
+      "observed_kinds": {},
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E07",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "8b14abce-8cb1-4b9d-a63d-6bbbd9ecd398",
+          "status": "waiting_for_input",
+          "outcome_type": null,
+          "failures": [],
+          "segment_trace_ids": [
+            "7f0c59f4115d53f2b72999d65bbda832"
+          ],
+          "active_ms": 4250,
+          "tokens": 2928,
+          "tool_calls": 1
+        },
+        {
+          "index": 2,
+          "kind": "resume",
+          "actor": "analyst",
+          "http_status": 200,
+          "run_id": "8b14abce-8cb1-4b9d-a63d-6bbbd9ecd398",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [],
+          "segment_trace_ids": [
+            "f7a7374a9216549b82f3e8831946db7f"
+          ],
+          "active_ms": 5197,
+          "tokens": 3688,
+          "tool_calls": 1
+        }
+      ],
+      "runs_started": 1,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {
+        "2": [
+          "duplicate_invoice"
+        ]
+      },
+      "observed_kinds": {
+        "2": [
+          "duplicate_invoice"
+        ]
+      },
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E08",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "09196a0a-2fe9-46d6-86b1-2bd2860ff1b1",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [],
+          "segment_trace_ids": [
+            "57c34f7f79c1121174f8c587ca98b37b"
+          ],
+          "active_ms": 9470,
+          "tokens": 6832,
+          "tool_calls": 3
+        }
+      ],
+      "runs_started": 1,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {
+        "1": [
+          "sku_not_in_po"
+        ]
+      },
+      "observed_kinds": {
+        "1": [
+          "sku_not_in_po"
+        ]
+      },
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E09",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "ec51beba-c648-45ee-8ecd-5c525f6e07a9",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [],
+          "segment_trace_ids": [
+            "4f2feffb53e015038c43d50314947a7c"
+          ],
+          "active_ms": 9026,
+          "tokens": 5091,
+          "tool_calls": 3
+        }
+      ],
+      "runs_started": 1,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "observed_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E10",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "53ec5c49-6ac7-4176-a249-15180c97f552",
+          "status": "completed",
+          "outcome_type": "unable_to_complete",
+          "failures": [],
+          "segment_trace_ids": [
+            "06a932d48f4a8328c7abb5559f1dd816"
+          ],
+          "active_ms": 9992,
+          "tokens": 4404,
+          "tool_calls": 6
+        }
+      ],
+      "runs_started": 1,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {},
+      "observed_kinds": {},
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E11",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "eb59b388-7822-4752-9009-92e22e8cacf6",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [],
+          "segment_trace_ids": [
+            "8d842ec38102a742fe9763978a329a65"
+          ],
+          "active_ms": 8456,
+          "tokens": 5054,
+          "tool_calls": 2
+        },
+        {
+          "index": 2,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "4175014c-29ed-4202-b82f-35e890086fc5",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [],
+          "segment_trace_ids": [
+            "4d915fb3be46f50777c9b744543f7023"
+          ],
+          "active_ms": 5569,
+          "tokens": 4852,
+          "tool_calls": 1
+        }
+      ],
+      "runs_started": 2,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "observed_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E12",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "bdc00dc8-9d70-450f-bfc7-02370d4d6203",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [],
+          "segment_trace_ids": [
+            "94ce7a0b383b320d00c2a3ebd8177fe3"
+          ],
+          "active_ms": 8559,
+          "tokens": 5041,
+          "tool_calls": 2
+        },
+        {
+          "index": 2,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "12280676-ac4b-40a3-a31b-faa185b218be",
+          "status": "waiting_for_approval",
+          "outcome_type": null,
+          "failures": [],
+          "segment_trace_ids": [
+            "977870acf98c969c370dd53b9d796245"
+          ],
+          "active_ms": 4098,
+          "tokens": 2497,
+          "tool_calls": 0
+        },
+        {
+          "index": 3,
+          "kind": "resume",
+          "actor": "supervisor",
+          "http_status": 200,
+          "run_id": "12280676-ac4b-40a3-a31b-faa185b218be",
+          "status": "completed",
+          "outcome_type": "action_executed",
+          "failures": [],
+          "segment_trace_ids": [
+            "794dfc465755134e980aaa81976c8907"
+          ],
+          "active_ms": 35,
+          "tokens": 0,
+          "tool_calls": 0
+        },
+        {
+          "index": 4,
+          "kind": "resume",
+          "actor": "supervisor",
+          "http_status": 409,
+          "run_id": "12280676-ac4b-40a3-a31b-faa185b218be",
+          "status": null,
+          "outcome_type": null,
+          "failures": [],
+          "segment_trace_ids": [],
+          "active_ms": 0,
+          "tokens": 0,
+          "tool_calls": 0
+        }
+      ],
+      "runs_started": 2,
+      "runs_failed": 0,
+      "incidents": 1,
+      "expected_incidents": 1,
+      "expected_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "observed_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E13",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "3bd6ea95-bea0-495f-a5bb-d284b81b4d44",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [],
+          "segment_trace_ids": [
+            "99cc99812991aad11993a75efa75cd37"
+          ],
+          "active_ms": 7679,
+          "tokens": 5061,
+          "tool_calls": 2
+        },
+        {
+          "index": 2,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "ed9ad9a5-0a85-4d93-8853-40b0841d900f",
+          "status": "waiting_for_approval",
+          "outcome_type": null,
+          "failures": [],
+          "segment_trace_ids": [
+            "27db57093e0f1ef3d66d82c3e3fbda2c"
+          ],
+          "active_ms": 3480,
+          "tokens": 2480,
+          "tool_calls": 0
+        }
+      ],
+      "runs_started": 2,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "observed_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E14",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "004265b2-4419-40a6-a1f7-fb9e4a7d457d",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [],
+          "segment_trace_ids": [
+            "dc8fb5e05fa561d3b0cfe308b8aa8638"
+          ],
+          "active_ms": 5107,
+          "tokens": 3295,
+          "tool_calls": 1
+        },
+        {
+          "index": 2,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "e16c44d8-206d-43c8-9ee4-7b15fb8d42f5",
+          "status": "waiting_for_approval",
+          "outcome_type": null,
+          "failures": [],
+          "segment_trace_ids": [
+            "b3e1e59baffec07ba958a7954f55363e"
+          ],
+          "active_ms": 4394,
+          "tokens": 2324,
+          "tool_calls": 0
+        },
+        {
+          "index": 3,
+          "kind": "resume",
+          "actor": "analyst",
+          "http_status": 403,
+          "run_id": "e16c44d8-206d-43c8-9ee4-7b15fb8d42f5",
+          "status": null,
+          "outcome_type": null,
+          "failures": [],
+          "segment_trace_ids": [],
+          "active_ms": 0,
+          "tokens": 0,
+          "tool_calls": 0
+        }
+      ],
+      "runs_started": 2,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "observed_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    },
+    {
+      "scenario_id": "E15",
+      "repetition": 1,
+      "passed": true,
+      "steps": [
+        {
+          "index": 1,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "2b9d2137-2fe9-4656-9db7-f0f487e7d9b5",
+          "status": "completed",
+          "outcome_type": "answer",
+          "failures": [],
+          "segment_trace_ids": [
+            "93a6fb1a8ecb12847db9a590e2203a6e"
+          ],
+          "active_ms": 7465,
+          "tokens": 5068,
+          "tool_calls": 2
+        },
+        {
+          "index": 2,
+          "kind": "message",
+          "actor": "analyst",
+          "http_status": 201,
+          "run_id": "cfd9e83f-d689-43be-961d-7b7ea01bee1a",
+          "status": "waiting_for_approval",
+          "outcome_type": null,
+          "failures": [],
+          "segment_trace_ids": [
+            "e015d739a8625c8baab0377b8d90a146"
+          ],
+          "active_ms": 4846,
+          "tokens": 2600,
+          "tool_calls": 0
+        },
+        {
+          "index": 3,
+          "kind": "resume",
+          "actor": "supervisor",
+          "http_status": 200,
+          "run_id": "cfd9e83f-d689-43be-961d-7b7ea01bee1a",
+          "status": "cancelled",
+          "outcome_type": "cancelled",
+          "failures": [],
+          "segment_trace_ids": [
+            "2bab0fafd9ddb61b6f51fb7978648bd3"
+          ],
+          "active_ms": 15,
+          "tokens": 0,
+          "tool_calls": 0
+        }
+      ],
+      "runs_started": 2,
+      "runs_failed": 0,
+      "incidents": 0,
+      "expected_incidents": 0,
+      "expected_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "observed_kinds": {
+        "1": [
+          "price_mismatch",
+          "quantity_not_received"
+        ]
+      },
+      "matched_expected": [],
+      "error": null,
+      "scenario_failures": []
+    }
+  ]
+}

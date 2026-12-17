@@ -310,8 +310,8 @@ Run: `uv run pytest --collect-only -q` → **no** lo lista (sigue excluido por `
 **Files:**
 - Modify: `README.md` (resultados), `evaluations/reports/<fecha>-<modelo>.md|json`, `docs/roadmap.md`
 
-- [ ] **Step 1: Evaluación real** — `uv run pytest -m eval -s` con `EVAL_REPETITIONS=1` (costo estimado: centavos de dólar; se mide en Langfuse). Revisar el reporte y los scores en Langfuse (`environment=eval`, tag `eval`).
-- [ ] **Step 2:** Si algún escenario falla por un problema real del agente (no por una expectativa mal escrita), anotarlo como limitación o corregirlo con TDD antes de seguir; nunca ajustar expectativas para “pasar”.
-- [ ] **Step 3: Smoke desde cero con Docker** — `docker compose down -v`, `docker compose up -d --build`, `docker compose exec api python -m app.cli seed`, R1–R4 por HTTP con un reinicio (`docker compose restart api`) entre la propuesta y la aprobación.
-- [ ] **Step 4: README** — completar “Resultados” con las cifras del reporte (fecha, modelo, tamaño de muestra, limitaciones) y enlazar el reporte.
-- [ ] **Step 5:** Marcar la etapa 4 como terminada en `docs/roadmap.md` y commitear README, reporte y roadmap.
+- [x] **Step 1: Evaluación real** — `uv run pytest -m eval -s` con `EVAL_REPETITIONS=1` (costo estimado: centavos de dólar; se mide en Langfuse). Revisar el reporte y los scores en Langfuse (`environment=eval`, tag `eval`).
+- [x] **Step 2:** Si algún escenario falla por un problema real del agente (no por una expectativa mal escrita), anotarlo como limitación o corregirlo con TDD antes de seguir; nunca ajustar expectativas para “pasar”.
+- [x] **Step 3: Smoke desde cero con Docker** — `docker compose down -v`, `docker compose up -d --build`, `docker compose exec api python -m app.cli seed`, R1–R4 por HTTP con un reinicio (`docker compose restart api`) entre la propuesta y la aprobación.
+- [x] **Step 4: README** — completar “Resultados” con las cifras del reporte (fecha, modelo, tamaño de muestra, limitaciones) y enlazar el reporte.
+- [x] **Step 5:** Marcar la etapa 4 como terminada en `docs/roadmap.md` y commitear README, reporte y roadmap.

@@ -8,8 +8,8 @@ Cada etapa es un slice vertical que termina con tests y lint en verde y una veri
 | 1 — Bootstrap + dominio determinista | ✅ Terminada (2026-12-17) |
 | 2 — Grafo investigador + primera traza real | ✅ Terminada (2026-12-17) |
 | 3 — Threads, runs, HITL y persistencia durable | ✅ Terminada (2026-12-17) |
-| 4 — Evaluación, métricas y empaquetado | ⏭ Siguiente |
-| 5 — Presentación | Pendiente |
+| 4 — Evaluación, métricas y empaquetado | ✅ Terminada (2026-12-17) |
+| 5 — Presentación | ⏭ Siguiente |
 
 ## Etapa 0 — Especificación
 

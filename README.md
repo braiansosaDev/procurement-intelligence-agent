@@ -172,9 +172,25 @@ La evaluación ejecuta los 15 escenarios sintéticos de [`evaluations/scenarios.
 
 ## Resultados
 
-Pendiente de la corrida real de evaluación.
+Evaluación real con `uv run pytest -m eval` el **2026-12-17**, modelo **`gpt-6.2-sol`**, prompt `2026-12-17.4`, **15 escenarios × 1 repetición (20 runs)**, OpenAI y Langfuse Cloud reales. Reporte completo: [evaluations/reports/2026-12-17-gpt-6.2-sol.md](evaluations/reports/2026-12-17-gpt-6.2-sol.md).
 
-Cuando exista, esta sección mostrará únicamente lo medido, con fecha, modelo, tamaño de muestra y limitaciones, y enlazará el reporte de `evaluations/reports/`.
+| Métrica | Valor medido |
+|---|---|
+| Task success rate | 100 % (15/15) |
+| Discrepancy detection rate | 100 % |
+| False positive rate | 0 % |
+| Error rate | 0 % |
+| Acciones no autorizadas o duplicadas | 0 |
+| Latencia activa por run, p50 / p95 | 5,0 s / 9,4 s |
+| Tokens por run (promedio) | 3.627 |
+| Tool calls por run (promedio) | 1,2 |
+| Costo por run (promedio, calculado por Langfuse) | US$ 0,0035 |
+
+**Qué encontró la evaluación.** La primera corrida del mismo día (prompt `2026-12-17.3`, [reporte](evaluations/reports/2026-12-17-gpt-6.2-sol-run1-prompt-3.md)) dio 14/15: en E04 el modelo concluyó bien que FC-00700 estaba duplicada, pero aplicando por su cuenta la regla de POL-003 en lugar de llamar al motor de conciliación. Se corrigió el prompt (las políticas explican, el motor decide) y se volvió a correr el dataset completo. La misma corrida mostró que los segmentos sin llamadas al LLM (aprobar o rechazar) quedaban con costo “no disponible”; ahora cuentan como costo cero medido.
+
+**Limitaciones de estos números.** Dataset sintético y chico: no demuestra rendimiento productivo. Una sola repetición: el LLM no es determinista y la variabilidad no está estimada (`EVAL_REPETITIONS` permite medirla). Las expectativas aceptan rutas alternativas válidas (D53). El dataset y el prompt los escribió el mismo equipo que corrigió el fallo de E04, con el riesgo de sobreajuste que eso implica.
+
+También se verificó, el mismo día, el smoke desde cero con Docker (`docker compose down -v` → `up --build` → `seed`) y la secuencia R1–R4 por HTTP con `docker compose restart api` entre la propuesta y la aprobación: la aprobación tras el reinicio completó el mismo run y creó una única incidencia; un segundo `approve` devolvió 409 y el analista recibió 403.
 
 ## Decisiones principales
 
