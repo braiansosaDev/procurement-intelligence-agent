@@ -1,12 +1,12 @@
 """Gathers ERP data for an invoice and runs the deterministic reconciliation engine."""
 
+from app.application.ports import ErpReader
 from app.domain.errors import AmbiguousInvoiceReferenceError, InvoiceNotFoundError
 from app.domain.reconciliation import ReconciliationResult, reconcile
-from app.infrastructure.db.erp_repository import SqlErpRepository
 
 
 class ReconciliationService:
-    def __init__(self, erp: SqlErpRepository) -> None:
+    def __init__(self, erp: ErpReader) -> None:
         self._erp = erp
 
     async def reconcile_invoice(self, reference: str) -> ReconciliationResult:

@@ -19,3 +19,10 @@ class AmbiguousInvoiceReferenceError(DomainError):
             f"La referencia '{reference}' coincide con varias facturas: "
             f"{', '.join(candidates)}. Indicá el número exacto."
         )
+
+
+class ResourceNotFoundError(DomainError):
+    def __init__(self, resource: str, reference: str) -> None:
+        self.resource = resource
+        self.reference = reference
+        super().__init__(f"No se encontró {resource} '{reference}'.")
