@@ -165,3 +165,29 @@ class AuditEventRow(Base):
     actor: Mapped[str] = mapped_column(String)
     data: Mapped[dict[str, Any]] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime)
+
+
+class IncidentRow(Base):
+    __tablename__ = "incidents"
+    __table_args__ = (
+        Index(
+            "ux_incidents_open_invoice_category",
+            "invoice_number",
+            "category",
+            unique=True,
+            sqlite_where=text("status = 'open'"),
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    invoice_number: Mapped[str] = mapped_column(String)
+    category: Mapped[str] = mapped_column(String)
+    reason: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String)
+    idempotency_key: Mapped[str] = mapped_column(String, unique=True)
+    proposal_id: Mapped[str] = mapped_column(String)
+    thread_id: Mapped[str] = mapped_column(String, index=True)
+    run_id: Mapped[str] = mapped_column(String)
+    requested_by: Mapped[str] = mapped_column(String)
+    approved_by: Mapped[str] = mapped_column(String)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime)
