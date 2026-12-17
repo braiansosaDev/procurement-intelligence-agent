@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     business_db_path: Path = Path("var/business.db")
+    checkpoints_db_path: Path = Path("var/checkpoints.db")
     data_dir: Path = Path("data")
 
     openai_api_key: SecretStr | None = None

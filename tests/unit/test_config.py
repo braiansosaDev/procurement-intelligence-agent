@@ -39,3 +39,8 @@ def test_env_file_credentials_do_not_leak_into_tests(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     s = Settings()
     assert s.langfuse_public_key is None and s.openai_api_key is None
+
+
+def test_checkpoints_path_default(monkeypatch):
+    monkeypatch.delenv("CHECKPOINTS_DB_PATH", raising=False)
+    assert Settings(_env_file=None).checkpoints_db_path == Path("var/checkpoints.db")
