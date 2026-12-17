@@ -1,0 +1,102 @@
+"""Shared helpers to build and drive the agent graph in offline tests."""
+
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import AIMessage, HumanMessage
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph.state import CompiledStateGraph
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from app.agent.graph import AgentLimits, build_graph
+from app.agent.tools import build_read_tools
+from app.application.reconciliation_service import ReconciliationService
+from app.infrastructure.db.erp_repository import SqlErpRepository
+from app.infrastructure.fault_injection import FaultInjectingErpReader, parse_fault_injection
+from app.infrastructure.policy_store import PolicyStore
+from tests.support.scripted_model import tool_call
+
+TEST_LIMITS = AgentLimits(6, 2, 2, 0.0)
+TEST_TODAY = date(2026, 12, 17)
+
+ANSWER_482 = (
+    "La factura FC-00482 no concilia: el precio facturado supera al de la OC por "
+    "ARS 600.000 en total (5 %) y hay 2 unidades sin recepción confirmada."
+)
+
+
+def reconcile_482() -> AIMessage:
+    return tool_call("reconcile_invoice", {"reference": "FC-00482"})
+
+
+def submit_482() -> AIMessage:
+    return tool_call(
+        "submit_outcome",
+        {
+            "answer": ANSWER_482,
+            "outcome_type": "answer",
+            "invoice_number": "FC-00482",
+            "evidence_refs": ["invoice:FC-00482", "po:OC-1001", "receipt:REC-2001"],
+        },
+    )
+
+
+def submit_contract() -> AIMessage:
+    return tool_call(
+        "submit_outcome",
+        {
+            "answer": "El contrato fija el precio unitario de la OC.",
+            "outcome_type": "answer",
+            "evidence_refs": ["contract:1"],
+        },
+    )
+
+
+def submit_po_ok() -> AIMessage:
+    return tool_call(
+        "submit_outcome",
+        {
+            "answer": "La OC-1001 está abierta.",
+            "outcome_type": "answer",
+            "evidence_refs": ["po:OC-1001"],
+        },
+    )
+
+
+def make_test_graph(
+    session_factory: async_sessionmaker[AsyncSession],
+    model: BaseChatModel,
+    *,
+    limits: AgentLimits = TEST_LIMITS,
+    fault_injection: str = "",
+    checkpointer: BaseCheckpointSaver | None = None,
+) -> CompiledStateGraph:
+    erp: Any = SqlErpRepository(session_factory)
+    if fault_injection:
+        erp = FaultInjectingErpReader(erp, parse_fault_injection(fault_injection))
+    tools = build_read_tools(
+        erp=erp,
+        reconciliation=ReconciliationService(erp),
+        policies=PolicyStore.from_directory(Path("data/policies")),
+        today=lambda: TEST_TODAY,
+    )
+    return build_graph(
+        model=model,
+        read_tools=tools,
+        limits=limits,
+        checkpointer=checkpointer or InMemorySaver(),
+    )
+
+
+async def ask(
+    graph: CompiledStateGraph, message: str, *, thread_id: str = "t1", run_id: str = "r1"
+) -> dict[str, Any]:
+    """Run one turn and return the final graph state."""
+    return await graph.ainvoke(
+        {"messages": [HumanMessage(message)], "run_id": run_id},
+        {"configurable": {"thread_id": thread_id}},
+        durability="sync",
+    )
