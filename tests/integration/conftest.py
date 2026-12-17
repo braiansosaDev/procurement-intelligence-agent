@@ -9,6 +9,7 @@ from app.composition import AgentApp, create_agent_app
 from app.config import Settings
 from app.infrastructure.db.session import create_engine, create_schema, create_session_factory
 from app.infrastructure.seed import seed_database
+from tests.support.agent import TEST_TODAY
 from tests.support.api import api_client
 from tests.support.scripted_model import ScriptedChatModel
 
@@ -42,7 +43,11 @@ async def make_api(app_settings: Settings) -> AsyncIterator[Callable[..., "Api"]
 
     async def build(*script: Callable[[], object], model: object = None) -> Api:
         chat_model = model or ScriptedChatModel(script=[make() for make in script])
-        agent_app = await create_agent_app(app_settings, model=chat_model)  # type: ignore[arg-type]
+        agent_app = await create_agent_app(
+            app_settings,
+            model=chat_model,  # type: ignore[arg-type]
+            today=lambda: TEST_TODAY,
+        )
         client = api_client(agent_app, raise_app_exceptions=False)
         opened.append((client, agent_app))
         return Api(client, agent_app)
