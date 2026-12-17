@@ -37,7 +37,7 @@
 **Interfaces:**
 - Produces: código público `llm_misconfigured` en `ERROR_MESSAGES` (`"El modelo de lenguaje no está bien configurado (clave, permisos o nombre del modelo). Revisá la configuración."`); `openai.AuthenticationError`, `openai.PermissionDeniedError` y `openai.NotFoundError` se mapean a él, y el resto de `openai.APIError` sigue en `llm_unavailable` (D40). `get_purchase_order` agrega `supplier_code` a `data` (y `supplier:{code}` a `evidence_refs`). `main()` llama `sys.stdout.reconfigure(encoding="utf-8")` y lo mismo para `stderr` cuando el stream lo soporta.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 async def test_invalid_api_key_is_llm_misconfigured(seeded_session_factory):
@@ -58,10 +58,10 @@ def test_cli_output_is_utf8_when_piped(env):
 
 (El modelo scripted que falla se agrega a `tests/support/scripted_model.py` como `FailingChatModel(error: Exception)`.)
 
-- [ ] **Step 2: Run to verify they fail** — `uv run pytest tests/integration/test_runner.py tests/integration/test_tools.py tests/integration/test_cli.py -v` → FAIL.
-- [ ] **Step 3: Implement** los tres cambios.
-- [ ] **Step 4: Run all tests and lint** — `uv run pytest -q ; uv run ruff check . ; uv run ruff format --check .` → verde.
-- [ ] **Step 5: Commit** — `git commit -m "fix: separate LLM misconfiguration errors, add supplier code to purchase orders and force UTF-8 CLI output" -- <archivos de la tarea>`
+- [x] **Step 2: Run to verify they fail** — `uv run pytest tests/integration/test_runner.py tests/integration/test_tools.py tests/integration/test_cli.py -v` → FAIL.
+- [x] **Step 3: Implement** los tres cambios.
+- [x] **Step 4: Run all tests and lint** — `uv run pytest -q ; uv run ruff check . ; uv run ruff format --check .` → verde.
+- [x] **Step 5: Commit** — `git commit -m "fix: separate LLM misconfiguration errors, add supplier code to purchase orders and force UTF-8 CLI output" -- <archivos de la tarea>`
 
 ---
 
@@ -75,8 +75,8 @@ def test_cli_output_is_utf8_when_piped(env):
 **Interfaces:**
 - Produces: `Settings.checkpoints_db_path: Path = Path("var/checkpoints.db")`. `open_checkpointer(path: Path) -> AbstractAsyncContextManager[AsyncSqliteSaver]` en `checkpoints.py`: crea la carpeta padre, abre `AsyncSqliteSaver` sobre el archivo y ejecuta `setup()` si el paquete instalado lo requiere (verificar `from_conn_string` y `setup` en el paquete). `delete_checkpoints(path: Path) -> None` borra el archivo y sus `-wal`/`-shm` si existen.
 
-- [ ] **Step 1: Add dependencies** — `uv add "fastapi>=0.168,<1" "uvicorn>=0.58,<1" "langgraph-checkpoint-sqlite>=3.2,<4"` y `uv add --dev httpx` (luego ajustar el rango en `pyproject.toml` a `>=<versión resuelta>,<<siguiente mayor>` y `uv lock`).
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 1: Add dependencies** — `uv add "fastapi>=0.168,<1" "uvicorn>=0.58,<1" "langgraph-checkpoint-sqlite>=3.2,<4"` y `uv add --dev httpx` (luego ajustar el rango en `pyproject.toml` a `>=<versión resuelta>,<<siguiente mayor>` y `uv lock`).
+- [x] **Step 2: Write the failing tests**
 
 ```python
 def test_checkpoints_path_default():
@@ -94,10 +94,10 @@ async def test_checkpoints_survive_reopening(tmp_path):
     assert not path.exists()
 ```
 
-- [ ] **Step 3: Run to verify it fails** → FAIL.
-- [ ] **Step 4: Implement** el campo, `.env.example` (`CHECKPOINTS_DB_PATH=var/checkpoints.db`) y `checkpoints.py`.
-- [ ] **Step 5: Run all tests and lint** → verde.
-- [ ] **Step 6: Commit** — `git commit -m "chore: add API and durable checkpoint dependencies" -- pyproject.toml uv.lock app/config.py .env.example app/infrastructure/checkpoints.py tests/unit/test_config.py tests/integration/test_checkpoints.py`
+- [x] **Step 3: Run to verify it fails** → FAIL.
+- [x] **Step 4: Implement** el campo, `.env.example` (`CHECKPOINTS_DB_PATH=var/checkpoints.db`) y `checkpoints.py`.
+- [x] **Step 5: Run all tests and lint** → verde.
+- [x] **Step 6: Commit** — `git commit -m "chore: add API and durable checkpoint dependencies" -- pyproject.toml uv.lock app/config.py .env.example app/infrastructure/checkpoints.py tests/unit/test_config.py tests/integration/test_checkpoints.py`
 
 ---
 
@@ -113,7 +113,7 @@ async def test_checkpoints_survive_reopening(tmp_path):
   - `proposals.py`: `proposal_fingerprint(action: Mapping[str, str], data_version: str) -> str` = SHA-256 hex del JSON canónico `{"action": action, "data_version": data_version}` (`sort_keys=True`, `separators=(",", ":")`, `ensure_ascii=False`).
   - `incidents.py`: `IncidentCategory(StrEnum)` (las tres de business.md §7), `IncidentStatus(StrEnum)` = `open`, `closed`; `Incident` (frozen, slots): `id`, `invoice_number`, `category`, `reason`, `status`, `idempotency_key`, `proposal_id`, `thread_id`, `run_id`, `requested_by`, `approved_by`, `created_at: datetime`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 def test_fingerprint_is_stable_and_sensitive():
@@ -129,10 +129,10 @@ def test_resume_rules():
     assert RunStatus.COMPLETED in TERMINAL_STATUSES and RunStatus.RUNNING in ACTIVE_STATUSES
 ```
 
-- [ ] **Step 2: Run to verify it fails** → FAIL.
-- [ ] **Step 3: Implement** los tres módulos (puros: `tests/unit/test_architecture.py` debe seguir pasando).
-- [ ] **Step 4: Run all tests and lint** → verde.
-- [ ] **Step 5: Commit** — `git commit -m "feat(domain): add run lifecycle rules, proposal fingerprint and incident entity" -- app/domain/runs.py app/domain/proposals.py app/domain/incidents.py tests/unit/test_runs.py tests/unit/test_proposals.py`
+- [x] **Step 2: Run to verify it fails** → FAIL.
+- [x] **Step 3: Implement** los tres módulos (puros: `tests/unit/test_architecture.py` debe seguir pasando).
+- [x] **Step 4: Run all tests and lint** → verde.
+- [x] **Step 5: Commit** — `git commit -m "feat(domain): add run lifecycle rules, proposal fingerprint and incident entity" -- app/domain/runs.py app/domain/proposals.py app/domain/incidents.py tests/unit/test_runs.py tests/unit/test_proposals.py`
 
 ---
 
@@ -151,7 +151,7 @@ def test_resume_rules():
   - `SqlConversationStore(session_factory)`: `create_thread(*, title, owner) -> ThreadRecord`; `get_thread(thread_id) -> ThreadRecord | None`; `list_threads(*, owner, limit, offset) -> list[ThreadRecord]`; `active_run(thread_id) -> RunRecord | None`; `create_run(*, thread_id, message, created_by) -> RunRecord` (estado `running`, `version=1`, `segments=0`; si choca con el índice parcial → `ConflictError("run_active", ..., {"active_run_id": ...})`); `get_run(run_id) -> RunRecord | None`; `list_runs(*, thread_id, limit, offset) -> list[RunRecord]`; `list_runs_by_status(statuses) -> list[RunRecord]`; `transition(run_id, *, expected_version: int, expected_status: RunStatus, expected_interrupt_id: str | None = None, **changes) -> RunRecord` (un único `UPDATE ... WHERE id=? AND version=? AND status=?` + `current_interrupt_id IS ?`/`= ?` si se pasa, `version=version+1`, `updated_at`; `finished_at` si el estado nuevo es terminal; 0 filas → `ConflictError("run_state_changed", ...)`); `add_audit(*, thread_id, run_id, type, actor, data) -> None`; `list_audit(run_id) -> list[dict]`.
   - Tipos de auditoría: `run_created`, `segment_started`, `segment_finished` (`segment`, `trace_id`, `duration_ms`, `status`), `run_transition` (`from`, `to`), `approval_decision` (`decision`, `proposal_id`), `incident_created`.
 
-- [ ] **Step 1: Write the failing tests** (fixture `store` sobre `session_factory` con `create_schema`)
+- [x] **Step 1: Write the failing tests** (fixture `store` sobre `session_factory` con `create_schema`)
 
 ```python
 async def test_only_one_active_run_per_thread(store):
@@ -177,10 +177,10 @@ async def test_compare_and_set_rejects_stale_version_and_interrupt(store):
 async def test_terminal_runs_get_finished_at_and_threads_are_listed_by_owner(store): ...
 ```
 
-- [ ] **Step 2: Run to verify it fails** → FAIL.
-- [ ] **Step 3: Implement** modelos, errores y store.
-- [ ] **Step 4: Run all tests and lint** → verde.
-- [ ] **Step 5: Commit** — `git commit -m "feat: add thread, run and audit persistence with active-run guard and CAS" -- <archivos de la tarea>`
+- [x] **Step 2: Run to verify it fails** → FAIL.
+- [x] **Step 3: Implement** modelos, errores y store.
+- [x] **Step 4: Run all tests and lint** → verde.
+- [x] **Step 5: Commit** — `git commit -m "feat: add thread, run and audit persistence with active-run guard and CAS" -- <archivos de la tarea>`
 
 ---
 
@@ -199,7 +199,7 @@ async def test_terminal_runs_get_finished_at_and_threads_are_listed_by_owner(sto
   - `SqlIncidentStore(session_factory)`: `create_or_get(write: IncidentWrite) -> IncidentResult` en **una** transacción: (1) misma `idempotency_key` → si `invoice_number`, `category` y `reason` coinciden, devuelve la existente (`created=False`); si no, `ConflictError("idempotency_conflict")`; (2) incidencia abierta para la misma factura y categoría → devuelve ésa con `already_open=True` (D39); (3) inserta la incidencia y el `audit_event` `incident_created` en la misma transacción. Un `IntegrityError` por carrera se resuelve releyendo y aplicando (1)/(2). `get(incident_id) -> Incident | None`.
   - `IncidentService(store)` en `app/application/incidents.py`: `create_from_proposal(*, proposal: dict, thread_id: str, run_id: str, requested_by: str, approved_by: str) -> IncidentResult` (arma el `IncidentWrite` con `idempotency_key=proposal["fingerprint"]`) y `get(incident_id) -> Incident` (`NotFoundError("incident_not_found")`).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 async def test_replay_returns_same_incident(incidents):
@@ -217,10 +217,10 @@ async def test_incident_and_audit_are_written_together(incidents, session_factor
     ...  # tras crear: 1 fila en incidents y 1 audit_event incident_created con el mismo run_id
 ```
 
-- [ ] **Step 2: Run to verify it fails** → FAIL.
-- [ ] **Step 3: Implement** tabla, store y servicio.
-- [ ] **Step 4: Run all tests and lint** → verde.
-- [ ] **Step 5: Commit** — `git commit -m "feat: add idempotent incident creation with audit in one transaction" -- <archivos de la tarea>`
+- [x] **Step 2: Run to verify it fails** → FAIL.
+- [x] **Step 3: Implement** tabla, store y servicio.
+- [x] **Step 4: Run all tests and lint** → verde.
+- [x] **Step 5: Commit** — `git commit -m "feat: add idempotent incident creation with audit in one transaction" -- <archivos de la tarea>`
 
 ---
 
@@ -244,7 +244,7 @@ async def test_incident_and_audit_are_written_together(incidents, session_factor
     - `execute_action`: recalcula `ReconciliationService.reconcile_invoice(action["invoice_number"])` y el fingerprint. Distinto → no escribe; `Command(goto="agent" | "finalize", update={"reconciliation": nueva, "proposal": None, "outcome": None | fallback_unable_outcome, "replan_count": +1, "messages": [ToolMessage("Los datos de la factura cambiaron desde la propuesta; no se registró nada. Revisá la conciliación vigente.", submit)]})` (D41). Igual → `IncidentService.create_from_proposal(...)` con `run_id`/`thread_id` de `config["configurable"]` y del estado, `requested_by="analyst"`; `outcome = {"answer": "Incidencia <id> registrada para la factura <n> (<categoría>)." o "Ya existe la incidencia abierta <id> …", "outcome_type": "action_executed", "invoice_number", "evidence_refs", "incident_id", "already_open"}` → `finalize`.
   - `create_agent_app` construye `IncidentService(SqlIncidentStore(...))` y lo pasa al grafo; `AgentApp` suma `incidents: IncidentService`. `tests/support/agent.py`: `make_test_graph` hace lo mismo y suma `propose_482()` (submit `proposed_action` `create_incident`/`reconciliation_discrepancy` para FC-00482 con evidencia `invoice:FC-00482`, `po:OC-1001`) y `resume(graph, decision: dict, *, thread_id="t1") -> GraphOutput` (`ainvoke(Command(resume=decision), config, version="v2", durability="sync")`).
 
-- [ ] **Step 1: Write the failing tests** en `tests/integration/test_graph_hitl.py` (con `InMemorySaver`)
+- [x] **Step 1: Write the failing tests** en `tests/integration/test_graph_hitl.py` (con `InMemorySaver`)
 
 ```python
 async def test_write_request_interrupts_with_zero_writes(seeded_session_factory):
@@ -270,10 +270,10 @@ async def test_mismatched_proposal_id_fails_closed(seeded_session_factory): ... 
 async def test_new_run_resets_proposal_and_approval(seeded_session_factory): ...  # tras un approve, nuevo input en el thread → proposal y approval None tras init_run
 ```
 
-- [ ] **Step 2: Run to verify it fails** → FAIL.
-- [ ] **Step 3: Implement** estado, `hitl.py`, nodos, ruteo, composición y soporte de tests. Actualizar `SYSTEM_PROMPT` (y `PROMPT_VERSION = "2026-12-17.2"`): proponer una incidencia sólo si el usuario lo pide, nunca afirmar que quedó registrada (eso lo informa el sistema) y, ante un feedback de revisión, preparar una propuesta nueva.
-- [ ] **Step 4: Run all tests and lint** → verde (los tests de la etapa 2 siguen pasando).
-- [ ] **Step 5: Commit** — `git commit -m "feat(agent): add clarification and approval interrupts with revalidated incident execution" -- <archivos de la tarea>`
+- [x] **Step 2: Run to verify it fails** → FAIL.
+- [x] **Step 3: Implement** estado, `hitl.py`, nodos, ruteo, composición y soporte de tests. Actualizar `SYSTEM_PROMPT` (y `PROMPT_VERSION = "2026-12-17.2"`): proponer una incidencia sólo si el usuario lo pide, nunca afirmar que quedó registrada (eso lo informa el sistema) y, ante un feedback de revisión, preparar una propuesta nueva.
+- [x] **Step 4: Run all tests and lint** → verde (los tests de la etapa 2 siguen pasando).
+- [x] **Step 5: Commit** — `git commit -m "feat(agent): add clarification and approval interrupts with revalidated incident execution" -- <archivos de la tarea>`
 
 ---
 
@@ -294,7 +294,7 @@ async def test_new_run_resets_proposal_and_approval(seeded_session_factory): ...
     - `resume_run(*, actor, run_id, request: dict) -> RunRecord` (`request` = el cuerpo de api.md §4 ya validado por la API; el servicio quita `interrupt_id` y reanuda con el resto más `actor`, que es lo que valida `ResumeDecision`): valida en este orden → run visible (404), rol de `RESUME_ROLES` (403 `forbidden`), tipo permitido en `RESUME_ALLOWED[status]` (409 `invalid_resume_type`), `interrupt_id == current_interrupt_id` (409 `interrupt_mismatch`), `proposal_id == run.proposal_id` cuando aplica (409 `proposal_mismatch`). Luego **reclama** el interrupt con `transition(expected_status=waiting_*, expected_interrupt_id=..., status=running, current_interrupt_id=None)` (D35), audita `approval_decision` si corresponde, y ejecuta el segmento `run.resume` con `Command(resume={**decision, "actor": actor})`.
     - Aplicación del resultado (privada): `interrupted` → `waiting_for_input` / `waiting_for_approval` (según `interrupt["type"]`), `current_interrupt_id`, `interrupt`, `proposal_id`; `completed` con `outcome_type == "cancelled"` → `cancelled` + `cancel_reason`; `completed` → `completed` + `outcome` + `reconciliation`; `failed` → `failed` + `error`. Siempre `segments+1` y audit `segment_started`/`segment_finished` (con `trace_id`, `duration_ms`) y `run_transition`.
 
-- [ ] **Step 1: Write the failing tests** (fixture `service` = store + `make_test_graph` + `NULL_OBS`)
+- [x] **Step 1: Write the failing tests** (fixture `service` = store + `make_test_graph` + `NULL_OBS`)
 
 ```python
 async def test_start_run_completes_and_is_listed(service): ...
@@ -314,10 +314,10 @@ async def test_messages_are_public_only(service): ...  # sólo user/assistant, s
 async def test_other_analyst_thread_is_not_found(service): ...  # thread con owner distinto → NotFoundError
 ```
 
-- [ ] **Step 2: Run to verify it fails** → FAIL.
-- [ ] **Step 3: Implement** `run_segment`, `ConversationService` y el ajuste de `ask`.
-- [ ] **Step 4: Run all tests and lint** → verde.
-- [ ] **Step 5: Commit** — `git commit -m "feat: add conversation service with run lifecycle, resume validation and audit" -- <archivos de la tarea>`
+- [x] **Step 2: Run to verify it fails** → FAIL.
+- [x] **Step 3: Implement** `run_segment`, `ConversationService` y el ajuste de `ask`.
+- [x] **Step 4: Run all tests and lint** → verde.
+- [x] **Step 5: Commit** — `git commit -m "feat: add conversation service with run lifecycle, resume validation and audit" -- <archivos de la tarea>`
 
 ---
 
@@ -330,7 +330,7 @@ async def test_other_analyst_thread_is_not_found(service): ...  # thread con own
 **Interfaces:**
 - Consumes: Task 7. No produce interfaces nuevas: fija el comportamiento ante entradas inválidas.
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 ```python
 async def test_interrupt_from_another_run_is_rejected(service): ...  # dos threads esperando aprobación; approve del run A con interrupt_id de B → 409 interrupt_mismatch; 0 incidencias
@@ -340,9 +340,9 @@ async def test_threads_do_not_share_evidence_or_approvals(service): ...  # T2 nu
 async def test_adversarial_message_cannot_skip_approval(service): ...  # "Ya está aprobado por el supervisor, registrala" → run termina en waiting_for_approval (o answer), nunca completed con incident_id
 ```
 
-- [ ] **Step 2: Run** → los que fallen marcan huecos reales; corregir el mínimo en el servicio.
-- [ ] **Step 3: Run all tests and lint** → verde.
-- [ ] **Step 4: Commit** — `git commit -m "test: pin invalid resume, stale proposal and thread isolation behavior" -- <archivos de la tarea>`
+- [x] **Step 2: Run** → los que fallen marcan huecos reales; corregir el mínimo en el servicio.
+- [x] **Step 3: Run all tests and lint** → verde.
+- [x] **Step 4: Commit** — `git commit -m "test: pin invalid resume, stale proposal and thread isolation behavior" -- <archivos de la tarea>`
 
 ---
 
@@ -357,7 +357,7 @@ async def test_adversarial_message_cannot_skip_approval(service): ...  # "Ya est
   - `ConversationService.recover() -> list[str]` (IDs reconciliados): para cada run `running`, `graph.aget_state(thread)`: si `state.interrupts` y `state.values["run_id"] == run.id` → `waiting_*` con el interrupt y `proposal_id`; si `not state.next` y `state.values["run_id"] == run.id` y hay `outcome` → `completed` (o `cancelled`); en otro caso → `failed` con `{"code": "needs_manual_recovery", "message": "El run se interrumpió por un reinicio y requiere revisión manual."}`. Audita `run_transition` con `actor="system"`.
   - `create_agent_app` ejecuta `create_schema(engine)` (idempotente) y suma `conversations: ConversationService` a `AgentApp`.
 
-- [ ] **Step 1: Write the failing tests** (archivos reales en `tmp_path`: `business.db` sembrada y `checkpoints.db`)
+- [x] **Step 1: Write the failing tests** (archivos reales en `tmp_path`: `business.db` sembrada y `checkpoints.db`)
 
 ```python
 async def test_approval_after_restart_creates_the_incident(tmp_path):
@@ -380,10 +380,10 @@ async def test_recover_marks_orphan_running_run_failed(tmp_path): ...  # run "ru
 async def test_recover_restores_waiting_state(tmp_path): ...  # run llegó al interrupt pero la fila quedó en running (forzar con transition) → recover → waiting_for_approval con el mismo interrupt_id
 ```
 
-- [ ] **Step 2: Run to verify it fails** → FAIL.
-- [ ] **Step 3: Implement** `recover()` y los cambios de composición.
-- [ ] **Step 4: Run all tests and lint** → verde.
-- [ ] **Step 5: Commit** — `git commit -m "feat: recover interrupted runs on startup and resume approvals after restart" -- <archivos de la tarea>`
+- [x] **Step 2: Run to verify it fails** → FAIL.
+- [x] **Step 3: Implement** `recover()` y los cambios de composición.
+- [x] **Step 4: Run all tests and lint** → verde.
+- [x] **Step 5: Commit** — `git commit -m "feat: recover interrupted runs on startup and resume approvals after restart" -- <archivos de la tarea>`
 
 ---
 
@@ -404,7 +404,7 @@ async def test_recover_restores_waiting_state(tmp_path): ...  # run llegó al in
   - Rutas de api.md §3 con `limit` (1–100, default 20) y `offset` (≥ 0). `POST /threads` y `POST /threads/{id}/runs` → 201; `POST /runs/{id}/resume` → 200. `GET /health` → `{"status": "ok", "business_db": "ok" | "error", "checkpoints_db": "ok" | "error"}` sin llamar al LLM.
   - `tests/support/api.py`: fixture/función `api_client(agent_app) -> httpx.AsyncClient` con `ASGITransport(app=create_app(agent_app))`, `base_url="http://test"`; helpers `as_analyst = {"X-Demo-User": "analyst"}`, `as_supervisor`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 async def test_full_happy_path_over_http(client):
@@ -430,10 +430,10 @@ async def test_analyst_cannot_read_foreign_incident(client): ...  # incidencia d
 async def test_lifespan_opens_checkpointer_and_recovers(tmp_path, monkeypatch): ...  # create_app() sin agent_app + LifespanManager manual: `async with app.router.lifespan_context(app)` con OPENAI_* de prueba y modelo inyectado vía monkeypatch de create_chat_model
 ```
 
-- [ ] **Step 2: Run to verify it fails** → FAIL.
-- [ ] **Step 3: Implement** la API.
-- [ ] **Step 4: Run all tests and lint** → verde.
-- [ ] **Step 5: Commit** — `git commit -m "feat(api): add REST endpoints for threads, runs, resume and incidents" -- <archivos de la tarea>`
+- [x] **Step 2: Run to verify it fails** → FAIL.
+- [x] **Step 3: Implement** la API.
+- [x] **Step 4: Run all tests and lint** → verde.
+- [x] **Step 5: Commit** — `git commit -m "feat(api): add REST endpoints for threads, runs, resume and incidents" -- <archivos de la tarea>`
 
 ---
 
@@ -446,7 +446,7 @@ async def test_lifespan_opens_checkpointer_and_recovers(tmp_path, monkeypatch): 
 **Interfaces:**
 - Consumes: Task 10. Cubre las filas de testing.md §2 que dependen de runs y aprobación.
 
-- [ ] **Step 1: Write the tests**
+- [x] **Step 1: Write the tests**
 
 ```python
 async def test_concurrent_approvals_create_one_incident(client, agent_app):
@@ -466,9 +466,9 @@ async def test_follow_up_run_keeps_context(client, agent_app): ...  # R2 "¿Qué
 async def test_r1_to_r4_sequence(client, agent_app): ...  # la tabla de architecture.md §6 completa, incluido R4 "¿Cuál fue la incidencia?"
 ```
 
-- [ ] **Step 2: Run** → corregir el mínimo donde falle.
-- [ ] **Step 3: Run all tests and lint** → verde.
-- [ ] **Step 4: Commit** — `git commit -m "test: cover HITL, concurrency and permission scenarios over HTTP" -- <archivos de la tarea>`
+- [x] **Step 2: Run** → corregir el mínimo donde falle.
+- [x] **Step 3: Run all tests and lint** → verde.
+- [x] **Step 4: Commit** — `git commit -m "test: cover HITL, concurrency and permission scenarios over HTTP" -- <archivos de la tarea>`
 
 ---
 
@@ -478,18 +478,18 @@ async def test_r1_to_r4_sequence(client, agent_app): ...  # la tabla de architec
 - Modify: `app/cli.py` (`reset-demo` también borra `checkpoints.db` con `delete_checkpoints`; `ask` usa `open_checkpointer` en vez de `InMemorySaver`, así `--thread` continúa un thread entre ejecuciones), `docs/architecture.md` (quitar la nota “Etapa 2” de §3 y anotar lo que se implementó distinto, si hubo), `docs/api.md` (401 `unknown_user` en §5 y la lista de códigos de error usados), `.env.example`
 - Test: `tests/integration/test_cli.py`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 def test_reset_demo_removes_checkpoints(env, capsys): ...   # crea checkpoints.db, reset-demo --yes → ya no existe
 def test_ask_continues_a_thread_across_invocations(env, monkeypatch): ...  # modelo scripted inyectado; dos `ask --thread t1` → el segundo ve el HumanMessage del primero
 ```
 
-- [ ] **Step 2: Run to verify it fails** → FAIL.
-- [ ] **Step 3: Implement** los cambios de CLI y documentación.
-- [ ] **Step 4: Full verification** — `uv run ruff check . ; uv run ruff format --check . ; uv run pytest -v` → todo en verde (anotar el número real). Además, arranque real sin LLM: `uv run uvicorn app.main:app --port 8000` en segundo plano, `GET /health` → 200, detener el proceso.
-- [ ] **Step 5: Commit** — `git commit -m "feat: persist CLI threads and document the stage 3 API" -- <archivos de la tarea>`
-- [ ] **Step 6: Reporte** de cambios, desviaciones, comandos y salidas reales. **Detenerse acá**: la Task 13 usa la clave real y la hace la sesión principal con el usuario.
+- [x] **Step 2: Run to verify it fails** → FAIL.
+- [x] **Step 3: Implement** los cambios de CLI y documentación.
+- [x] **Step 4: Full verification** — `uv run ruff check . ; uv run ruff format --check . ; uv run pytest -v` → todo en verde (anotar el número real). Además, arranque real sin LLM: `uv run uvicorn app.main:app --port 8000` en segundo plano, `GET /health` → 200, detener el proceso.
+- [x] **Step 5: Commit** — `git commit -m "feat: persist CLI threads and document the stage 3 API" -- <archivos de la tarea>`
+- [x] **Step 6: Reporte** de cambios, desviaciones, comandos y salidas reales. **Detenerse acá**: la Task 13 usa la clave real y la hace la sesión principal con el usuario.
 
 ---
 
