@@ -65,6 +65,17 @@ Registro breve: qué se decidió, por qué y qué se descartó. Material directo
 | D49 | La escritura aprobada se registra en el historial como resultado de herramienta del sistema ("Acción ejecutada por el sistema…") y agrega `incident:<id>` al ledger | En la demo real, un run posterior leyó "Incidencia registrada" como afirmación propia del modelo y la retractó; ahora es un hecho citable con origen explícito | Una tool de lectura de incidencias (más superficie para un solo caso) |
 | D50 | Las trazas se envían a Langfuse al final de cada segmento (`flush` fuera del event loop; una falla sólo se loguea) | En la demo real, al reiniciar el servicio se perdió la traza de la propuesta que seguía en el buffer | Confiar en el envío periódico o en el flush del cierre ordenado |
 
+### Etapa 4
+
+| # | Decisión | Por qué | Alternativa descartada |
+|---|---|---|---|
+| D51 | El runner de evaluación ejecuta cada escenario contra la API real en proceso (`httpx` + `ASGITransport`), con OpenAI y Langfuse reales y bases SQLite nuevas por escenario y repetición | Evalúa el sistema completo (API, servicios, grafo, LLM) con estado aislado y sin un servidor externo | Llamar al grafo directo (no cubre permisos ni ciclo de vida); servidor levantado aparte (estado compartido) |
+| D52 | Tokens y tool calls por run se miden localmente con callbacks de LangChain; el costo sólo se toma de Langfuse y queda “no disponible” si no lo calculó | Tokens y tools no dependen de la ingesta remota; el costo no se inventa | Calcular costo con una tabla de precios propia |
+| D53 | Las expectativas de cada escenario admiten conjuntos de resultados válidos (p. ej., aclaración o `insufficient_evidence` ante una OC faltante) | No penalizar rutas alternativas correctas del agente | Expectativas exactas por paso |
+| D54 | `pytest -m eval` falla sólo por errores del runner o por acciones no autorizadas/duplicadas > 0; las métricas de calidad se reportan sin umbral | La seguridad es un invariante; la calidad de un dataset chico se informa, no se “aprueba” | Umbrales arbitrarios de éxito |
+| D55 | Imagen `python:3.12-slim` con el binario de `uv` fijado, `uv sync --frozen --no-dev`, usuario no root, volumen nombrado para `var/` y healthcheck con la stdlib de Python | Reproducible con el mismo lock; sin `curl` en la imagen; datos persistentes entre reinicios del contenedor | Imagen con pip/requirements; bind mount de `var/` (permisos en Windows) |
+| D56 | El fixture `isolate_environment` no se aplica a los tests marcados `eval` | Las evaluaciones son la única excepción opt-in que usa las credenciales reales del `.env` | Pasar claves por otra variable |
+
 ## Simplificaciones respecto de la especificación inicial
 
 | Quitado del MVP | Motivo | Dónde queda |
