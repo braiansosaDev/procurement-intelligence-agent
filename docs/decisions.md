@@ -62,6 +62,8 @@ Registro breve: qué se decidió, por qué y qué se descartó. Material directo
 | D46 | Dentro del grafo, `await_approval`/`ask_clarification` repiten la verificación de rol (`RESUME_ROLES`) y de `proposal_id`; `interrupt()` devuelve un `ResumeDecision` ya validado | Defensa en profundidad: aunque el servicio falle, el grafo no escribe con una decisión inválida (invariante 3) | Confiar sólo en el servicio |
 | D47 | Al reanudar una aclaración o una revisión se agrega al historial el texto del asistente antes del mensaje humano | Mensajes válidos para el modelo y vista pública coherente (pregunta/propuesta visibles) | Dejar sólo ToolMessage + HumanMessage |
 | D48 | `GET /health` responde 503 con `status=degraded` si falla `business.db` o `checkpoints.db` | Un healthcheck de contenedor necesita un código distinto de 200 | Responder siempre 200 |
+| D49 | La escritura aprobada se registra en el historial como resultado de herramienta del sistema ("Acción ejecutada por el sistema…") y agrega `incident:<id>` al ledger | En la demo real, un run posterior leyó "Incidencia registrada" como afirmación propia del modelo y la retractó; ahora es un hecho citable con origen explícito | Una tool de lectura de incidencias (más superficie para un solo caso) |
+| D50 | Las trazas se envían a Langfuse al final de cada segmento (`flush` fuera del event loop; una falla sólo se loguea) | En la demo real, al reiniciar el servicio se perdió la traza de la propuesta que seguía en el buffer | Confiar en el envío periódico o en el flush del cierre ordenado |
 
 ## Simplificaciones respecto de la especificación inicial
 

@@ -498,9 +498,9 @@ def test_ask_continues_a_thread_across_invocations(env, monkeypatch): ...  # mod
 **Files:**
 - Modify: `docs/roadmap.md`
 
-- [ ] **Step 1:** `uv run python -m app.cli reset-demo --yes` y `uv run uvicorn app.main:app`.
-- [ ] **Step 2:** Por Swagger (`/docs`) o `httpx`: R1 “Investigá la factura FC-00482” → `completed`; R2 “¿Qué dice el contrato?” → `completed` con el contexto del thread; R3 “Prepará una incidencia por esas diferencias” → `waiting_for_approval`.
-- [ ] **Step 3: Reinicio** — detener uvicorn y volver a arrancarlo.
-- [ ] **Step 4:** `approve` como `supervisor` con el `interrupt_id` y `proposal_id` de R3 → `completed` con `incident_id`; `GET /incidents/{id}` → la incidencia. R4 “¿Cuál fue la incidencia?” → `completed`.
-- [ ] **Step 5: Langfuse** — en la sesión del thread se ven los segmentos `run.start` y `run.resume` de R3 con el mismo `run_id`, y el resume con `user_id=supervisor`.
-- [ ] **Step 6:** Marcar la etapa 3 como terminada en `docs/roadmap.md` y commitear.
+- [x] **Step 1:** `uv run python -m app.cli reset-demo --yes` y `uv run uvicorn app.main:app`.
+- [x] **Step 2:** Por Swagger (`/docs`) o `httpx`: R1 “Investigá la factura FC-00482” → `completed`; R2 “¿Qué dice el contrato?” → `completed` con el contexto del thread; R3 “Prepará una incidencia por esas diferencias” → `waiting_for_approval`.
+- [x] **Step 3: Reinicio** — detener uvicorn y volver a arrancarlo.
+- [x] **Step 4:** `approve` como `supervisor` con el `interrupt_id` y `proposal_id` de R3 → `completed` con `incident_id`; `GET /incidents/{id}` → la incidencia. R4 “¿Cuál fue la incidencia?” → `completed`.
+- [x] **Step 5: Langfuse** — en la sesión del thread se ven los segmentos `run.start` y `run.resume` de R3 con el mismo `run_id`, y el resume con `user_id=supervisor`.
+- [x] **Step 6:** Marcar la etapa 3 como terminada en `docs/roadmap.md` y commitear.
