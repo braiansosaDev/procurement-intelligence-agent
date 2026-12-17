@@ -11,7 +11,7 @@ from langchain_core.tools import BaseTool
 from pydantic import ValidationError
 
 from app.agent.outcome import SUBMIT_OUTCOME_TOOL_NAME, SubmitOutcome, fallback_unable_outcome
-from app.agent.prompts import LIMIT_REACHED_NOTE, SYSTEM_PROMPT
+from app.agent.prompts import LIMIT_REACHED_NOTE, REJECTION_TEMPLATE, SYSTEM_PROMPT
 from app.agent.state import AgentState
 from app.agent.validation import validate_outcome
 
@@ -19,6 +19,10 @@ if TYPE_CHECKING:
     from app.agent.graph import AgentLimits
 
 Node = Callable[[AgentState, RunnableConfig], Awaitable[dict[str, Any]]]
+
+
+def _format_errors(error: ValidationError) -> str:
+    return "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in error.errors())
 
 
 def _last_ai(state: AgentState) -> AIMessage | None:
@@ -69,14 +73,63 @@ def make_agent_node(
     return agent
 
 
+def _error_message(
+    call: dict[str, Any],
+    code: str,
+    message: str,
+    *,
+    retryable: bool = False,
+    attempts: int = 1,
+    **extra: Any,
+) -> ToolMessage:
+    """Typed tool error the model can read (D34)."""
+    error = {"code": code, "message": message, "retryable": retryable, "attempts": attempts}
+    return ToolMessage(
+        content=json.dumps({"error": {**error, **extra}}, ensure_ascii=False),
+        name=call["name"],
+        tool_call_id=call["id"],
+        status="error",
+    )
+
+
+def _ignored_replies(calls: Sequence[dict[str, Any]]) -> list[ToolMessage]:
+    """Answer extra tool calls so the history stays valid (one tool per step, D28)."""
+    return [
+        _error_message(
+            call,
+            "ignored_tool_call",
+            "Se ejecuta una sola herramienta por paso; repetí esta llamada si la necesitás.",
+        )
+        for call in calls
+    ]
+
+
 def make_tools_node(read_tools: Sequence[BaseTool], limits: "AgentLimits") -> Node:
     tools_by_name = {tool.name: tool for tool in read_tools}
 
     async def tools(state: AgentState, config: RunnableConfig) -> dict[str, Any]:
         ai = _last_ai(state)
         assert ai is not None and ai.tool_calls
-        call = ai.tool_calls[0]
-        output = await tools_by_name[call["name"]].ainvoke(call["args"], config)
+        call, extras = ai.tool_calls[0], ai.tool_calls[1:]
+        rounds = state.get("tool_rounds", 0) + 1
+        tool = tools_by_name.get(call["name"])
+        if tool is None:
+            reply = _error_message(
+                call,
+                "unknown_tool",
+                f"La herramienta '{call['name']}' no existe. "
+                f"Disponibles: {', '.join(tools_by_name)}.",
+            )
+            return {"messages": [reply, *_ignored_replies(extras)], "tool_rounds": rounds}
+        try:
+            output = await tool.ainvoke(call["args"], config)
+        except ValidationError as error:
+            reply = _error_message(
+                call,
+                "invalid_arguments",
+                "Argumentos inválidos: " + _format_errors(error),
+            )
+            return {"messages": [reply, *_ignored_replies(extras)], "tool_rounds": rounds}
         refs: list[str] = output["evidence_refs"]
         message = ToolMessage(
             content=json.dumps(output, ensure_ascii=False),
@@ -85,9 +138,9 @@ def make_tools_node(read_tools: Sequence[BaseTool], limits: "AgentLimits") -> No
             artifact={"evidence_refs": refs, "attempts": 1},
         )
         update: dict[str, Any] = {
-            "messages": [message],
+            "messages": [message, *_ignored_replies(extras)],
             "evidence_refs": refs,
-            "tool_rounds": state.get("tool_rounds", 0) + 1,
+            "tool_rounds": rounds,
         }
         if call["name"] == "reconcile_invoice":
             update["reconciliation"] = output["data"]
@@ -107,29 +160,42 @@ def _tool_contents(messages: Sequence[BaseMessage]) -> list[str]:
     ]
 
 
+def _violations(state: AgentState, args: dict[str, Any]) -> tuple[SubmitOutcome | None, list[str]]:
+    try:
+        outcome = SubmitOutcome.model_validate(args)
+    except ValidationError as error:
+        return None, ["Argumentos inválidos de submit_outcome: " + _format_errors(error)]
+    violations = validate_outcome(
+        outcome,
+        ledger=state.get("evidence_refs", []),
+        reconciliation=state.get("reconciliation"),
+        tool_contents=_tool_contents(state["messages"]),
+    )
+    return outcome, violations
+
+
 def make_validate_node(limits: "AgentLimits") -> Node:
     async def validate(state: AgentState, config: RunnableConfig) -> dict[str, Any]:
         invoice_number = state.get("invoice_number")
         ai = _last_ai(state)
-        call = next(
-            (c for c in (ai.tool_calls if ai else []) if c["name"] == SUBMIT_OUTCOME_TOOL_NAME),
-            None,
-        )
+        calls = ai.tool_calls if ai else []
+        call = next((c for c in calls if c["name"] == SUBMIT_OUTCOME_TOOL_NAME), None)
         if call is None:
             return {"outcome": fallback_unable_outcome(invoice_number)}
-        try:
-            outcome = SubmitOutcome.model_validate(call["args"])
-        except ValidationError:
-            return {"outcome": fallback_unable_outcome(invoice_number)}
-        violations = validate_outcome(
-            outcome,
-            ledger=state.get("evidence_refs", []),
-            reconciliation=state.get("reconciliation"),
-            tool_contents=_tool_contents(state["messages"]),
+        outcome, violations = _violations(state, call["args"])
+        if outcome is not None and not violations:
+            return {"outcome": outcome.model_dump(mode="json")}
+        rejection = ToolMessage(
+            content=REJECTION_TEMPLATE.format(violations="; ".join(violations)),
+            name=SUBMIT_OUTCOME_TOOL_NAME,
+            tool_call_id=call["id"],
+            status="error",
         )
-        if violations:
-            return {"outcome": fallback_unable_outcome(invoice_number)}
-        return {"outcome": outcome.model_dump(mode="json")}
+        replies = [rejection, *_ignored_replies([c for c in calls if c["id"] != call["id"]])]
+        replans = state.get("replan_count", 0)
+        if replans < limits.max_replans:
+            return {"messages": replies, "replan_count": replans + 1, "outcome": None}
+        return {"messages": replies, "outcome": fallback_unable_outcome(invoice_number)}
 
     return validate
 
