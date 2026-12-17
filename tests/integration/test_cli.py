@@ -3,6 +3,8 @@ import json
 import pytest
 
 from app.cli import main
+from tests.support.agent import ANSWER_482, reconcile_482, submit_482
+from tests.support.scripted_model import ScriptedChatModel
 
 
 @pytest.fixture
@@ -46,3 +48,45 @@ def test_reconcile_ambiguous_invoice(env, capsys):
     main(["seed"])
     assert main(["reconcile", "FC700"]) == 1
     assert "FC-00700" in capsys.readouterr().err
+
+
+def test_ask_requires_model_configuration(env, capsys):
+    main(["seed"])
+    capsys.readouterr()
+    assert main(["ask", "Investigá FC-00482"]) == 1
+    assert "OPENAI" in capsys.readouterr().err
+
+
+def test_ask_requires_seeded_database(env, capsys):
+    assert main(["ask", "Investigá FC-00482"]) == 1
+    assert "seed" in capsys.readouterr().err
+
+
+def test_ask_prints_answer_and_summary(env, capsys, monkeypatch):
+    main(["seed"])
+    capsys.readouterr()
+    model = ScriptedChatModel(script=[reconcile_482(), submit_482()])
+    monkeypatch.setattr("app.composition.create_chat_model", lambda settings: model)
+    assert main(["ask", "Investigá FC-00482", "--thread", "demo-1"]) == 0
+    out = capsys.readouterr().out
+    answer, _, block = out.partition("\n\n{")
+    assert answer == ANSWER_482
+    summary = json.loads("{" + block)
+    assert summary["status"] == "completed" and summary["outcome_type"] == "answer"
+    assert summary["invoice_number"] == "FC-00482"
+    assert summary["reconciliation"] == {"status": "discrepant"}
+    assert summary["thread_id"] == "demo-1" and summary["run_id"]
+    assert summary["trace_id"] == "sin traza: Langfuse no configurado"
+    assert "invoice:FC-00482" in summary["evidence_refs"] and summary["error"] is None
+
+
+def test_ask_failure_returns_one(env, capsys, monkeypatch):
+    main(["seed"])
+    capsys.readouterr()
+    monkeypatch.setattr(
+        "app.composition.create_chat_model", lambda settings: ScriptedChatModel(script=[])
+    )
+    assert main(["ask", "Hola"]) == 1
+    captured = capsys.readouterr()
+    assert json.loads(captured.out)["error"]["code"] == "internal_error"
+    assert captured.err.strip() != ""

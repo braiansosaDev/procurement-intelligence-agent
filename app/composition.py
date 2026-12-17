@@ -43,10 +43,11 @@ async def create_agent_app(
     today: Callable[[], date] = date.today,
 ) -> AgentApp:
     chat_model = model if model is not None else create_chat_model(settings)
+    faults = parse_fault_injection(settings.fault_injection)  # fail before opening resources
     engine = create_engine(settings.business_db_path)
     erp: ErpReader = SqlErpRepository(create_session_factory(engine))
-    if settings.fault_injection:
-        erp = FaultInjectingErpReader(erp, parse_fault_injection(settings.fault_injection))
+    if faults:
+        erp = FaultInjectingErpReader(erp, faults)
     tools = build_read_tools(
         erp=erp,
         reconciliation=ReconciliationService(erp),

@@ -75,6 +75,8 @@ flowchart TD
     FAIL --> END
 ```
 
+> **Etapa 2:** el grafo implementado cubre `init_run → agent ⇄ tools → validate → finalize`. Las fallas terminales (límite de recursión, LLM no disponible, error interno) las mapea el `runner` a códigos públicos; el nodo `fail`, los interrupts (`ask_clarification`, `await_approval`), `prepare_proposal` y `execute_action` llegan en la etapa 3.
+
 Rechazo y cancelación no pasan por el grafo como rutas de negocio: el servicio de aplicación reanuda con `{"type": "reject"|"cancel"}`, `await_approval`/`ask_clarification` devuelven `Command(goto=END)` con un outcome `cancelled` y cero efectos.
 
 **Una llamada al LLM por paso.** La respuesta final es una tool más, `submit_outcome` (schema Pydantic), y el modelo se invoca con `tool_choice="required"`: en cada paso llama a una tool de lectura **o** entrega el resultado. No hay una segunda llamada de structured output; hay un único punto de validación. Fallback documentado si el modelo elegido no lo soporta bien: llamada separada con `with_structured_output`.

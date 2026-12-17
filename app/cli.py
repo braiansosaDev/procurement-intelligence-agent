@@ -1,4 +1,4 @@
-"""Command line entry point: seed, reset-demo and reconcile."""
+"""Command line entry point: seed, reset-demo, reconcile and ask."""
 
 import argparse
 import asyncio
@@ -6,9 +6,13 @@ import json
 import sys
 from collections.abc import Sequence
 from dataclasses import asdict
+from typing import Any
+from uuid import uuid4
 
+from app.agent.runner import AgentRunResult, run_turn
 from app.application.reconciliation_service import ReconciliationService
-from app.config import Settings
+from app.composition import create_agent_app
+from app.config import ConfigurationError, Settings
 from app.domain.errors import AmbiguousInvoiceReferenceError, InvoiceNotFoundError
 from app.infrastructure.db.erp_repository import SqlErpRepository
 from app.infrastructure.db.session import create_engine, create_schema, create_session_factory
@@ -56,6 +60,53 @@ async def _reconcile(settings: Settings, reference: str) -> int:
     return 0
 
 
+NO_TRACE_MESSAGE = "sin traza: Langfuse no configurado"
+
+
+def _run_summary(result: AgentRunResult) -> dict[str, Any]:
+    outcome = result.outcome or {}
+    summary: dict[str, Any] = {
+        "status": result.status,
+        "outcome_type": outcome.get("outcome_type"),
+        "invoice_number": outcome.get("invoice_number"),
+        "evidence_refs": outcome.get("evidence_refs", []),
+    }
+    if result.reconciliation is not None:
+        summary["reconciliation"] = {"status": result.reconciliation["status"]}
+    summary |= {
+        "error": result.error,
+        "run_id": result.run_id,
+        "thread_id": result.thread_id,
+        "trace_id": result.trace_id or NO_TRACE_MESSAGE,
+    }
+    return summary
+
+
+async def _ask(settings: Settings, message: str, thread_id: str) -> int:
+    try:
+        app = await create_agent_app(settings)
+    except (ConfigurationError, ValueError) as error:
+        print(str(error), file=sys.stderr)
+        return 1
+    try:
+        result = await run_turn(
+            app.graph,
+            thread_id=thread_id,
+            message=message,
+            actor="analyst",
+            observability=app.observability,
+            recursion_limit=settings.recursion_limit,
+        )
+    finally:
+        await app.aclose()
+    if result.outcome is not None:
+        print(result.outcome["answer"], end="\n\n")
+    if result.error is not None:
+        print(result.error["message"], file=sys.stderr)
+    print(json.dumps(_run_summary(result), ensure_ascii=False, indent=2))
+    return 0 if result.status == "completed" else 1
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -64,6 +115,9 @@ def _build_parser() -> argparse.ArgumentParser:
     reset.add_argument("--yes", action="store_true", help="Confirma el borrado.")
     reconcile = commands.add_parser("reconcile", help="Concilia una factura.")
     reconcile.add_argument("reference", help="Número de factura, p. ej. FC-00482.")
+    ask = commands.add_parser("ask", help="Consulta al agente investigador.")
+    ask.add_argument("message", help="Pregunta en español, p. ej. 'Investigá la factura FC-00482'.")
+    ask.add_argument("--thread", default=None, help="ID de thread para continuar una conversación.")
     return parser
 
 
@@ -80,6 +134,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not settings.business_db_path.exists():
         print("La base de demo no existe. Ejecutá primero: python -m app.cli seed", file=sys.stderr)
         return 1
+    if args.command == "ask":
+        return asyncio.run(_ask(settings, args.message, args.thread or uuid4().hex))
     return asyncio.run(_reconcile(settings, args.reference))
 
 
