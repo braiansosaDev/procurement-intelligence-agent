@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supervisor · Procurement Intelligence Agent</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/ui/static/app.css">
+</head>
+<body data-page="supervisor">
+  <header class="topbar">
+    <a class="brand" href="/ui"><span class="brand-mark" aria-hidden="true">PI</span><span>Procurement Intelligence Agent</span></a>
+    <nav class="topnav" aria-label="Principal">
+      <span class="role-chip role-chip-alt">Supervisor</span><a href="/ui/analista">Ir a Analista</a>
+      <a href="/docs" target="_blank" rel="noopener">API (Swagger)</a>
+    </nav>
+    <span class="demo-note" title="Demo: no es autenticación productiva">Identidad demo (header X-Demo-User)</span>
+  </header>
+  <main class="layout layout-supervisor">
+    <aside class="panel sidebar" aria-label="Aprobaciones pendientes">
+      <div class="panel-head">
+        <h2>Aprobaciones pendientes</h2>
+        <button id="refresh" class="btn btn-ghost btn-sm" type="button">Actualizar</button>
+      </div>
+      <ul id="inbox" class="thread-list" aria-live="polite"></ul>
+      <div class="resolved">
+        <h3>Resueltas en esta sesión</h3>
+        <ul id="resolved" class="resolved-list"></ul>
+      </div>
+    </aside>
+
+    <section class="panel detail" aria-label="Propuesta">
+      <div id="detail" class="detail-body" aria-live="polite"></div>
+    </section>
+  </main>
+  <script type="module" src="/ui/static/supervisor.js"></script>
+</body>
+</html>

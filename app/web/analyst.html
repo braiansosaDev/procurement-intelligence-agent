@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analista · Procurement Intelligence Agent</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/ui/static/app.css">
+</head>
+<body data-page="analyst">
+  <header class="topbar">
+    <a class="brand" href="/ui"><span class="brand-mark" aria-hidden="true">PI</span><span>Procurement Intelligence Agent</span></a>
+    <nav class="topnav" aria-label="Principal">
+      <span class="role-chip">Analista</span><a href="/ui/supervisor">Ir a Supervisor</a>
+      <a href="/docs" target="_blank" rel="noopener">API (Swagger)</a>
+    </nav>
+    <span class="demo-note" title="Demo: no es autenticación productiva">Identidad demo (header X-Demo-User)</span>
+  </header>
+  <main class="layout layout-analyst">
+    <aside class="panel sidebar" aria-label="Investigaciones">
+      <div class="panel-head">
+        <h2>Investigaciones</h2>
+        <button id="new-thread" class="btn btn-primary btn-sm" type="button" aria-label="Nueva investigación">+ Nueva</button>
+      </div>
+      <form id="new-thread-form" class="inline-form" hidden>
+        <label for="new-thread-title" class="sr-only">Título de la investigación</label>
+        <input id="new-thread-title" type="text" maxlength="200" placeholder="Título (opcional)" autocomplete="off">
+        <button class="btn btn-primary btn-sm" type="submit">Crear</button>
+      </form>
+      <ul id="thread-list" class="thread-list"></ul>
+    </aside>
+
+    <section class="panel conversation" aria-label="Conversación">
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div class="composer">
+        <div id="suggestions" class="chips suggestions" aria-label="Sugerencias"></div>
+        <div class="composer-row">
+          <label for="composer-input" class="sr-only">Mensaje para el agente</label>
+          <textarea id="composer-input" rows="2" maxlength="4000" placeholder="Escribí tu consulta (Enter envía, Shift+Enter nueva línea)"></textarea>
+          <button id="send" class="btn btn-primary" type="button">Enviar</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel inspector" aria-label="Detalle del run">
+      <div class="panel-head"><h2>Detalle del run</h2></div>
+      <div id="inspector" class="inspector-body"></div>
+    </aside>
+  </main>
+  <script type="module" src="/ui/static/analyst.js"></script>
+</body>
+</html>

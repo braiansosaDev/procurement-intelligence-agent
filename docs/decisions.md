@@ -76,6 +76,13 @@ Registro breve: qué se decidió, por qué y qué se descartó. Material directo
 | D55 | Imagen `python:3.12-slim` con el binario de `uv` fijado, `uv sync --frozen --no-dev`, usuario no root, volumen nombrado para `var/` y healthcheck con la stdlib de Python | Reproducible con el mismo lock; sin `curl` en la imagen; datos persistentes entre reinicios del contenedor | Imagen con pip/requirements; bind mount de `var/` (permisos en Windows) |
 | D56 | El fixture `isolate_environment` no se aplica a los tests marcados `eval` | Las evaluaciones son la única excepción opt-in que usa las credenciales reales del `.env` | Pasar claves por otra variable |
 
+### Interfaz web
+
+| # | Decisión | Motivo | Alternativas descartadas |
+|---|---|---|---|
+| D57 | `GET /api/v1/runs?status=waiting_for_approval` (supervisor): bandeja de runs pendientes de todos los threads, más antiguos primero, paginada. Sólo acepta ese `status` (otro valor → 422) y un analista recibe 403. `RunResponse` suma `message` (el pedido inicial del run) | El supervisor necesita descubrir qué aprobar sin conocer los IDs; coherente con api.md §2 (lee runs en `waiting_for_approval`) y con D45 (ve runs, no threads). El campo es aditivo | Listar threads para el supervisor (rompe D45); filtro libre por cualquier estado (superficie sin caso de uso) |
+| D58 | Interfaz web servida por la misma app FastAPI (`/ui`, `/ui/analista`, `/ui/supervisor`, assets en `/ui/static`): HTML/CSS/JS vanilla en `app/web/`, sin build, sin dependencias nuevas ni pedidos externos (CDN, fuentes). Todo dato de la API se renderiza con `textContent`/nodos de texto (`h()`), nunca `innerHTML`; un test lo verifica. La identidad sigue siendo el header demo `X-Demo-User` | Funciona offline y dentro de Docker; las respuestas del LLM y el texto del usuario son entradas no confiables (invariante 10), así que no se interpretan como HTML | SPA con Node/bundler (infraestructura nueva); plantillas Jinja (dependencia nueva); CDN (rompe offline) |
+
 ## Simplificaciones respecto de la especificación inicial
 
 | Quitado del MVP | Motivo | Dónde queda |

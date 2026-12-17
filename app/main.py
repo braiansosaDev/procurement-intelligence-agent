@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from langgraph.checkpoint.base import BaseCheckpointSaver
 
 from app.api.errors import register_error_handlers
-from app.api.routes import health, incidents, runs, threads
+from app.api.routes import health, incidents, runs, threads, ui
 from app.composition import AgentApp, create_agent_app
 from app.config import ConfigurationError, Settings
 from app.infrastructure.checkpoints import open_checkpointer
@@ -66,6 +66,8 @@ def create_app(agent_app: AgentApp | None = None) -> FastAPI:
     app.include_router(health.router)
     for router in (threads.router, runs.router, incidents.router):
         app.include_router(router, prefix=API_PREFIX)
+    app.include_router(ui.router)
+    app.mount("/ui/static", ui.static_files, name="ui-static")
     return app
 
 

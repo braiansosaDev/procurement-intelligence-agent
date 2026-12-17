@@ -240,3 +240,58 @@ async def test_lifespan_starts_without_llm_configuration(lifespan_env):
             t = await new_thread(client)
             run = (await post_run(client, t["id"], "Investigá FC-00482")).json()
     assert run["status"] == "failed" and run["error"]["code"] == "llm_misconfigured"
+
+
+async def test_supervisor_lists_pending_approvals_across_threads(make_api):
+    api = await make_api(reconcile_482, submit_482, propose_482)
+    client = api.client
+    t = await new_thread(client)
+    done = (await post_run(client, t["id"], "Investigá FC-00482")).json()
+    waiting = (await post_run(client, t["id"], "Prepará una incidencia")).json()
+    assert done["message"] == "Investigá FC-00482"
+    response = await client.get(
+        f"{API}/runs", params={"status": "waiting_for_approval"}, headers=as_supervisor
+    )
+    assert response.status_code == 200
+    page = response.json()
+    assert [run["id"] for run in page["items"]] == [waiting["id"]]
+    item = page["items"][0]
+    assert item["message"] == "Prepará una incidencia"
+    assert item["interrupt"]["type"] == "approval" and item["interrupt"]["impact"]
+    assert page["limit"] == 20 and page["offset"] == 0
+
+
+async def test_pending_approvals_are_supervisor_only_and_status_is_bounded(make_api):
+    client = (await make_api()).client
+    params = {"status": "waiting_for_approval"}
+    forbidden = await client.get(f"{API}/runs", params=params, headers=as_analyst)
+    assert forbidden.status_code == 403 and forbidden.json()["error"]["code"] == "forbidden"
+    other = await client.get(f"{API}/runs", params={"status": "completed"}, headers=as_supervisor)
+    assert other.status_code == 422
+    empty = await client.get(f"{API}/runs", params=params, headers=as_supervisor)
+    assert empty.status_code == 200 and empty.json()["items"] == []
+
+
+async def test_web_interface_pages_and_assets_are_served(make_api):
+    client = (await make_api()).client
+    root = await client.get("/")
+    assert root.status_code in (302, 307) and root.headers["location"] == "/ui"
+    for path, marker in (
+        ("/ui", 'data-page="home"'),
+        ("/ui/analista", 'data-page="analyst"'),
+        ("/ui/supervisor", 'data-page="supervisor"'),
+    ):
+        page = await client.get(path)
+        assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
+        assert marker in page.text
+    for asset in ("/ui/static/app.css", "/ui/static/app.js"):
+        assert (await client.get(asset)).status_code == 200
+    assert (await client.get("/ui/static/../main.py")).status_code == 404
+
+
+async def test_run_response_exposes_the_initial_message(make_api):
+    api = await make_api(reconcile_482, submit_482)
+    t = await new_thread(api.client)
+    run = (await post_run(api.client, t["id"], "Investigá FC-00482")).json()
+    fetched = await api.client.get(f"{API}/runs/{run['id']}", headers=as_analyst)
+    assert fetched.json()["message"] == "Investigá FC-00482"

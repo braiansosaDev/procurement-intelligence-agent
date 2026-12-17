@@ -181,12 +181,17 @@ class SqlConversationStore:
         async with self._session_factory() as session:
             return [_run_record(row) for row in (await session.scalars(query))]
 
-    async def list_runs_by_status(self, statuses: Iterable[RunStatus]) -> list[RunRecord]:
+    async def list_runs_by_status(
+        self, statuses: Iterable[RunStatus], *, limit: int | None = None, offset: int = 0
+    ) -> list[RunRecord]:
+        """Runs in the given statuses, oldest first; unbounded unless ``limit`` is given."""
         query = (
             select(RunRow)
             .where(RunRow.status.in_([status.value for status in statuses]))
             .order_by(RunRow.created_at, RunRow.id)
         )
+        if limit is not None:
+            query = query.limit(limit).offset(offset)
         async with self._session_factory() as session:
             return [_run_record(row) for row in (await session.scalars(query))]
 

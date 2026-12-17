@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inicio · Procurement Intelligence Agent</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/ui/static/app.css">
+</head>
+<body data-page="home">
+  <header class="topbar">
+    <a class="brand" href="/ui"><span class="brand-mark" aria-hidden="true">PI</span><span>Procurement Intelligence Agent</span></a>
+    <nav class="topnav" aria-label="Principal">
+      <span class="role-chip role-chip-neutral">Demo</span>
+      <a href="/docs" target="_blank" rel="noopener">API (Swagger)</a>
+    </nav>
+    <span class="demo-note" title="Demo: no es autenticación productiva">Identidad demo (header X-Demo-User)</span>
+  </header>
+  <main class="home">
+    <section class="hero">
+      <p class="eyebrow">Cuentas a pagar · Conciliación de facturas</p>
+      <h1>Investigá facturas bloqueadas con un agente que concilia, cita evidencia y espera tu aprobación.</h1>
+      <p class="lead">
+        El agente cruza factura, orden de compra y recepciones con reglas deterministas, explica las diferencias
+        con evidencia verificable y propone una incidencia. Nada se registra hasta que un supervisor la aprueba.
+      </p>
+    </section>
+    <section class="role-cards" aria-label="Elegí tu rol">
+      <a class="role-card" href="/ui/analista">
+        <span class="role-card-icon" aria-hidden="true">A</span>
+        <h2>Analista de cuentas a pagar</h2>
+        <p>Investigá facturas, consultá políticas y pedí incidencias. Conversás con el agente y seguís cada run.</p>
+        <span class="role-card-cta">Entrar como analista →</span>
+      </a>
+      <a class="role-card" href="/ui/supervisor">
+        <span class="role-card-icon role-card-icon-alt" aria-hidden="true">S</span>
+        <h2>Supervisor</h2>
+        <p>Revisá las propuestas pendientes con el impacto calculado por el motor y aprobá o rechazá.</p>
+        <span class="role-card-cta">Entrar como supervisor →</span>
+      </a>
+    </section>
+    <p class="home-note">Datos 100 % sintéticos. La identidad es una demo (header <code>X-Demo-User</code>), no autenticación productiva.</p>
+  </main>
+  <script type="module" src="/ui/static/app.js"></script>
+</body>
+</html>

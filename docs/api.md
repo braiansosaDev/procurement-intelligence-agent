@@ -17,6 +17,7 @@ Header `X-Demo-User`: `analyst` o `supervisor` (usuarios fijos del servidor). El
 | Resume `answer`, `revise`, `cancel` | ✓ (dueño del thread) | — |
 | Resume `approve`, `reject` | — (403) | ✓ |
 | Leer runs en `waiting_for_approval` e incidencias | ✓ (propios) | ✓ |
+| Listar la bandeja de runs en `waiting_for_approval` (todos los threads) | — (403) | ✓ |
 
 ## 3. Endpoints
 
@@ -29,9 +30,14 @@ Header `X-Demo-User`: `analyst` o `supervisor` (usuarios fijos del servidor). El
 | GET | `/api/v1/threads/{thread_id}/messages` | Historial público |
 | POST | `/api/v1/threads/{thread_id}/runs` | 201, ejecuta hasta terminal o interrupt |
 | GET | `/api/v1/threads/{thread_id}/runs` | Historial paginado de runs |
+| GET | `/api/v1/runs?status=waiting_for_approval` | Bandeja del supervisor: runs pendientes de aprobación de todos los threads, más antiguos primero; `limit` (1-100, default 20) y `offset`. Otro `status` → 422; analista → 403 |
 | GET | `/api/v1/runs/{run_id}` | Estado, resultado, error o intervención pendiente |
 | POST | `/api/v1/runs/{run_id}/resume` | 200, continúa el run interrumpido |
 | GET | `/api/v1/incidents/{incident_id}` | Verificar la escritura |
+
+Cada run incluye `message`, el mensaje inicial del usuario que lo originó.
+
+La interfaz web (`/ui`, `/ui/analista`, `/ui/supervisor`) la sirve la misma app y consume esta API con el header demo; no forma parte del esquema OpenAPI (D58).
 
 ## 4. Resume: unión discriminada
 
@@ -92,7 +98,8 @@ X-Demo-User: analyst
 
 ```json
 {
-  "id": "<run_1>", "thread_id": "<thread_id>", "status": "completed",
+  "id": "<run_1>", "thread_id": "<thread_id>", "message": "Investigá la factura FC-00482",
+  "status": "completed",
   "result": {
     "answer": "La factura FC-00482 no concilia: ...",
     "outcome_type": "answer",

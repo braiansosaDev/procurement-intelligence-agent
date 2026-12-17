@@ -6,7 +6,7 @@ Un **servicio backend autónomo** (Stateful Conversational AI Agent Service) con
 
 ```mermaid
 flowchart TD
-    C[Cliente / Swagger] --> A[FastAPI]
+    C[Interfaz web / Swagger / cliente REST] --> A[FastAPI]
     A --> S[Servicios de aplicación: threads, runs, incidencias]
     S --> G[LangGraph: orquestación y estado]
     G --> L[LangChain: ChatOpenAI + tools]
@@ -31,7 +31,8 @@ app/
 ├── main.py              # FastAPI app + lifespan: composición de dependencias
 ├── config.py            # pydantic-settings
 ├── cli.py               # seed, reset-demo, ask (pregunta suelta al grafo)
-├── api/                 # routes/, schemas.py, errors.py, identity.py
+├── api/                 # routes/ (incluye ui.py), schemas.py, errors.py, identity.py
+├── web/                 # interfaz web estática (HTML/CSS/JS vanilla, sin build; D58)
 ├── application/         # services: threads, runs (ciclo de vida + CAS), incidents
 ├── domain/              # entidades, Money, reconciliation, policies, proposals (fingerprint)
 ├── agent/               # graph.py, state.py, nodes.py, tools.py, prompts.py, outcome.py

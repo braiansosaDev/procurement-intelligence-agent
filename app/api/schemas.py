@@ -91,6 +91,7 @@ class RunResult(BaseModel):
 class RunResponse(BaseModel):
     id: str
     thread_id: str
+    message: str
     status: RunStatus
     result: RunResult | None
     interrupt: dict[str, Any] | None
@@ -118,6 +119,7 @@ class RunResponse(BaseModel):
         return cls(
             id=run.id,
             thread_id=run.thread_id,
+            message=run.message,
             status=run.status,
             result=result,
             interrupt=run.interrupt,

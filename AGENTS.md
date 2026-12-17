@@ -23,7 +23,7 @@ uv run pytest                            # offline: sin red ni claves
 uv run pytest -m eval                    # evaluaciones reales (opt-in, requiere claves)
 uv run python -m app.cli seed            # importar fixtures (idempotente)
 uv run python -m app.cli reset-demo      # reset opt-in de la demo
-uv run uvicorn app.main:app --reload     # API; Swagger en /docs
+uv run uvicorn app.main:app --reload     # API; Swagger en /docs; interfaz web en /ui
 docker compose up --build
 ```
 
@@ -33,6 +33,7 @@ docker compose up --build
 app/
   main.py  config.py  cli.py
   api/             # rutas, schemas, errores, identidad demo
+  web/             # interfaz web estática (HTML/CSS/JS vanilla, sin build ni CDN): /ui
   application/     # servicios: threads, runs (ciclo de vida + CAS), incidents
   domain/          # entidades, Money, conciliación, políticas, fingerprint (sin dependencias de frameworks)
   agent/           # graph, state, nodes, tools, prompts, outcome

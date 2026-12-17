@@ -84,6 +84,16 @@ class ConversationService:
             raise NotFoundError("run_not_found", "El run no existe.")
         return run
 
+    async def list_pending_approvals(
+        self, *, actor: str, limit: int, offset: int
+    ) -> list[RunRecord]:
+        """Supervisor inbox: runs waiting for approval across all threads, oldest first."""
+        if actor != "supervisor":
+            raise ForbiddenError("forbidden", "Sólo un supervisor puede ver las aprobaciones.")
+        return await self._store.list_runs_by_status(
+            [RunStatus.WAITING_FOR_APPROVAL], limit=limit, offset=offset
+        )
+
     async def get_incident(self, *, actor: str, incident_id: str) -> Incident:
         """Supervisors read any incident; analysts only those of their own threads."""
         assert self._incidents is not None

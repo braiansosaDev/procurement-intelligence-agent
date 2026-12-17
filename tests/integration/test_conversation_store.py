@@ -182,3 +182,17 @@ async def test_audit_events_are_ordered_per_run(store):
     assert [e["type"] for e in events] == ["run_created", "run_transition"]
     assert events[1]["data"] == {"from": "running", "to": "completed"}
     assert await store.list_audit("other") == []
+
+
+async def test_runs_by_status_support_pagination_oldest_first(store):
+    first = await _waiting_run(store, "i1")
+    second = await _waiting_run(store, "i2")
+    third = await _waiting_run(store, "i3")
+    waiting = [RunStatus.WAITING_FOR_APPROVAL]
+    assert [r.id for r in await store.list_runs_by_status(waiting)] == [
+        first.id,
+        second.id,
+        third.id,
+    ]
+    page = await store.list_runs_by_status(waiting, limit=1, offset=1)
+    assert [r.id for r in page] == [second.id]

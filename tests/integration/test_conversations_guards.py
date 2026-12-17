@@ -2,7 +2,7 @@ import pytest
 from sqlalchemy import text
 
 from app.application.conversations import ConversationService
-from app.application.errors import ConflictError
+from app.application.errors import ConflictError, ForbiddenError
 from app.domain.runs import RunStatus
 from app.infrastructure.db.conversation_store import SqlConversationStore
 from tests.support.agent import (
@@ -155,3 +155,15 @@ async def test_adversarial_message_cannot_skip_approval(build_service, count_inc
     assert run.status == RunStatus.WAITING_FOR_APPROVAL
     assert run.outcome is None or "incident_id" not in run.outcome
     assert await count_incidents() == 0
+
+
+async def test_pending_approvals_are_supervisor_only_and_paginated(build_service):
+    service = build_service(reconcile_482, propose_482, reconcile_482, propose_482)
+    _, first = await proposal_run(service, title="uno")
+    _, second = await proposal_run(service, title="dos")
+    with pytest.raises(ForbiddenError):
+        await service.list_pending_approvals(actor="analyst", limit=10, offset=0)
+    both = await service.list_pending_approvals(actor="supervisor", limit=10, offset=0)
+    assert [run.id for run in both] == [first.id, second.id]
+    page = await service.list_pending_approvals(actor="supervisor", limit=1, offset=1)
+    assert [run.id for run in page] == [second.id]
