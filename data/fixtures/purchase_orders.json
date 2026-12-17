@@ -1,0 +1,248 @@
+[
+  {
+    "id": 1001,
+    "number": "OC-1001",
+    "supplier_id": 1,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-01",
+    "lines": [
+      {
+        "sku": "NB-14",
+        "description": "Notebook 14 pulgadas",
+        "quantity": 20,
+        "unit_price": "600000.00"
+      }
+    ]
+  },
+  {
+    "id": 1002,
+    "number": "OC-1002",
+    "supplier_id": 1,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-02",
+    "lines": [
+      {
+        "sku": "MON-24",
+        "description": "Monitor 24 pulgadas",
+        "quantity": 10,
+        "unit_price": "150000.00"
+      }
+    ]
+  },
+  {
+    "id": 1003,
+    "number": "OC-1003",
+    "supplier_id": 5,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-03",
+    "lines": [
+      {
+        "sku": "SW-48",
+        "description": "Switch 48 puertos",
+        "quantity": 30,
+        "unit_price": "200000.00"
+      }
+    ]
+  },
+  {
+    "id": 1004,
+    "number": "OC-1004",
+    "supplier_id": 2,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-04",
+    "lines": [
+      {
+        "sku": "PAP-A4",
+        "description": "Resma de papel A4",
+        "quantity": 5,
+        "unit_price": "8000.00"
+      }
+    ]
+  },
+  {
+    "id": 1005,
+    "number": "OC-1005",
+    "supplier_id": 3,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-05",
+    "lines": [
+      {
+        "sku": "SRV-MNT",
+        "description": "Servicio de mantenimiento mensual",
+        "quantity": 1,
+        "unit_price": "450000.00"
+      }
+    ]
+  },
+  {
+    "id": 1006,
+    "number": "OC-1006",
+    "supplier_id": 4,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-06",
+    "lines": [
+      {
+        "sku": "SIL-ERG",
+        "description": "Silla ergonómica",
+        "quantity": 12,
+        "unit_price": "180000.00"
+      }
+    ]
+  },
+  {
+    "id": 1007,
+    "number": "OC-1007",
+    "supplier_id": 4,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-07",
+    "lines": [
+      {
+        "sku": "ESC-160",
+        "description": "Escritorio 160 cm",
+        "quantity": 8,
+        "unit_price": "220000.00"
+      }
+    ]
+  },
+  {
+    "id": 1008,
+    "number": "OC-1008",
+    "supplier_id": 5,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-08",
+    "lines": [
+      {
+        "sku": "AP-WIFI",
+        "description": "Punto de acceso Wi-Fi",
+        "quantity": 6,
+        "unit_price": "95000.00"
+      },
+      {
+        "sku": "CAB-CAT6",
+        "description": "Cable CAT6 (caja)",
+        "quantity": 10,
+        "unit_price": "120000.00"
+      }
+    ]
+  },
+  {
+    "id": 1009,
+    "number": "OC-1009",
+    "supplier_id": 5,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-09",
+    "lines": [
+      {
+        "sku": "RTR-01",
+        "description": "Router corporativo",
+        "quantity": 2,
+        "unit_price": "900000.00"
+      }
+    ]
+  },
+  {
+    "id": 1010,
+    "number": "OC-1010",
+    "supplier_id": 1,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-12",
+    "lines": [
+      {
+        "sku": "TEC-USB",
+        "description": "Teclado USB",
+        "quantity": 10,
+        "unit_price": "25000.00"
+      }
+    ]
+  },
+  {
+    "id": 1011,
+    "number": "OC-1011",
+    "supplier_id": 2,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-13",
+    "lines": [
+      {
+        "sku": "TON-NEG",
+        "description": "Tóner negro",
+        "quantity": 6,
+        "unit_price": "45000.00"
+      }
+    ]
+  },
+  {
+    "id": 1012,
+    "number": "OC-1012",
+    "supplier_id": 4,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-14",
+    "lines": [
+      {
+        "sku": "MES-REU",
+        "description": "Mesa de reuniones",
+        "quantity": 4,
+        "unit_price": "310000.00"
+      }
+    ]
+  },
+  {
+    "id": 1013,
+    "number": "OC-1013",
+    "supplier_id": 1,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-15",
+    "lines": [
+      {
+        "sku": "DOCK-01",
+        "description": "Docking station",
+        "quantity": 8,
+        "unit_price": "130000.00"
+      }
+    ]
+  },
+  {
+    "id": 1014,
+    "number": "OC-1014",
+    "supplier_id": 2,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-16",
+    "lines": [
+      {
+        "sku": "RES-A4",
+        "description": "Caja de resmas A4",
+        "quantity": 20,
+        "unit_price": "12000.00"
+      }
+    ]
+  },
+  {
+    "id": 1015,
+    "number": "OC-1015",
+    "supplier_id": 4,
+    "currency": "ARS",
+    "status": "open",
+    "created_at": "2026-10-19",
+    "lines": [
+      {
+        "sku": "ARM-MET",
+        "description": "Armario metálico",
+        "quantity": 3,
+        "unit_price": "275000.00"
+      }
+    ]
+  }
+]

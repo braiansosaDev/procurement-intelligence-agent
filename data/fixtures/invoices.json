@@ -1,0 +1,332 @@
+[
+  {
+    "id": 1,
+    "number": "FC-00482",
+    "supplier_id": 1,
+    "purchase_order_id": 1001,
+    "currency": "ARS",
+    "status": "blocked",
+    "issue_date": "2026-11-03",
+    "lines": [
+      {
+        "sku": "NB-14",
+        "quantity": 20,
+        "unit_price": "630000.00"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "number": "FC-00510",
+    "supplier_id": 1,
+    "purchase_order_id": 1002,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-04",
+    "lines": [
+      {
+        "sku": "MON-24",
+        "quantity": 10,
+        "unit_price": "150000.00"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "number": "FC-00511",
+    "supplier_id": 5,
+    "purchase_order_id": 1003,
+    "currency": "ARS",
+    "status": "blocked",
+    "issue_date": "2026-11-05",
+    "lines": [
+      {
+        "sku": "SW-48",
+        "quantity": 30,
+        "unit_price": "200000.00"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "number": "FC-00700",
+    "supplier_id": 2,
+    "purchase_order_id": 1004,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-06",
+    "lines": [
+      {
+        "sku": "PAP-A4",
+        "quantity": 5,
+        "unit_price": "8000.00"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "number": "FC 700",
+    "supplier_id": 2,
+    "purchase_order_id": 1004,
+    "currency": "ARS",
+    "status": "blocked",
+    "issue_date": "2026-11-09",
+    "lines": [
+      {
+        "sku": "PAP-A4",
+        "quantity": 5,
+        "unit_price": "8000.00"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "number": "FC-00820",
+    "supplier_id": 3,
+    "purchase_order_id": 1005,
+    "currency": "ARS",
+    "status": "blocked",
+    "issue_date": "2026-11-10",
+    "lines": [
+      {
+        "sku": "SRV-MNT",
+        "quantity": 1,
+        "unit_price": "450000.00"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "number": "FC-00905",
+    "supplier_id": 4,
+    "purchase_order_id": null,
+    "currency": "ARS",
+    "status": "blocked",
+    "issue_date": "2026-11-11",
+    "lines": [
+      {
+        "sku": "SIL-ERG",
+        "quantity": 12,
+        "unit_price": "180000.00"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "number": "FC-0700",
+    "supplier_id": 4,
+    "purchase_order_id": 1007,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-12",
+    "lines": [
+      {
+        "sku": "ESC-160",
+        "quantity": 8,
+        "unit_price": "220000.00"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "number": "FC-00930",
+    "supplier_id": 5,
+    "purchase_order_id": 1008,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-13",
+    "lines": [
+      {
+        "sku": "AP-WIFI",
+        "quantity": 6,
+        "unit_price": "95000.00"
+      },
+      {
+        "sku": "CAB-CAT6",
+        "quantity": 10,
+        "unit_price": "120000.00"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "number": "FC-00931",
+    "supplier_id": 5,
+    "purchase_order_id": 1009,
+    "currency": "ARS",
+    "status": "blocked",
+    "issue_date": "2026-11-16",
+    "lines": [
+      {
+        "sku": "RTR-01",
+        "quantity": 2,
+        "unit_price": "900000.00"
+      },
+      {
+        "sku": "FW-01",
+        "quantity": 1,
+        "unit_price": "1500000.00"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "number": "FC-01001",
+    "supplier_id": 1,
+    "purchase_order_id": 1010,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-17",
+    "lines": [
+      {
+        "sku": "TEC-USB",
+        "quantity": 5,
+        "unit_price": "25000.00"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "number": "FC-01002",
+    "supplier_id": 1,
+    "purchase_order_id": 1010,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-18",
+    "lines": [
+      {
+        "sku": "TEC-USB",
+        "quantity": 5,
+        "unit_price": "25000.00"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "number": "FC-01003",
+    "supplier_id": 2,
+    "purchase_order_id": 1011,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-19",
+    "lines": [
+      {
+        "sku": "TON-NEG",
+        "quantity": 3,
+        "unit_price": "45000.00"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "number": "FC-01004",
+    "supplier_id": 2,
+    "purchase_order_id": 1011,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-20",
+    "lines": [
+      {
+        "sku": "TON-NEG",
+        "quantity": 3,
+        "unit_price": "45000.00"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "number": "FC-01005",
+    "supplier_id": 4,
+    "purchase_order_id": 1012,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-21",
+    "lines": [
+      {
+        "sku": "MES-REU",
+        "quantity": 2,
+        "unit_price": "310000.00"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "number": "FC-01006",
+    "supplier_id": 4,
+    "purchase_order_id": 1012,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-22",
+    "lines": [
+      {
+        "sku": "MES-REU",
+        "quantity": 2,
+        "unit_price": "310000.00"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "number": "FC-01007",
+    "supplier_id": 1,
+    "purchase_order_id": 1013,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-23",
+    "lines": [
+      {
+        "sku": "DOCK-01",
+        "quantity": 4,
+        "unit_price": "130000.00"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "number": "FC-01008",
+    "supplier_id": 1,
+    "purchase_order_id": 1013,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-24",
+    "lines": [
+      {
+        "sku": "DOCK-01",
+        "quantity": 4,
+        "unit_price": "130000.00"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "number": "FC-01009",
+    "supplier_id": 2,
+    "purchase_order_id": 1014,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-25",
+    "lines": [
+      {
+        "sku": "RES-A4",
+        "quantity": 10,
+        "unit_price": "12000.00"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "number": "FC-01010",
+    "supplier_id": 2,
+    "purchase_order_id": 1014,
+    "currency": "ARS",
+    "status": "received",
+    "issue_date": "2026-11-26",
+    "lines": [
+      {
+        "sku": "RES-A4",
+        "quantity": 10,
+        "unit_price": "12000.00"
+      }
+    ]
+  }
+]

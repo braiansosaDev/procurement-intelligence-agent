@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "supplier_id": 1,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "pricing_terms": "Precio unitario fijo según la orden de compra. Cualquier ajuste requiere adenda firmada por ambas partes.",
+    "policy_ref": "POL-002"
+  },
+  {
+    "id": 2,
+    "supplier_id": 2,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "pricing_terms": "Precios de lista vigentes al momento de la orden de compra; sin ajustes durante la vigencia de la OC.",
+    "policy_ref": "POL-002"
+  },
+  {
+    "id": 3,
+    "supplier_id": 3,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "pricing_terms": "Tarifa mensual fija por servicio de mantenimiento, según la orden de compra.",
+    "policy_ref": "POL-002"
+  },
+  {
+    "id": 4,
+    "supplier_id": 4,
+    "effective_from": "2025-01-01",
+    "effective_to": "2025-12-31",
+    "pricing_terms": "Precios de mobiliario fijados por orden de compra. Contrato vencido el 31/12/2025.",
+    "policy_ref": "POL-002"
+  },
+  {
+    "id": 5,
+    "supplier_id": 5,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "pricing_terms": "Precio unitario fijo por orden de compra para equipamiento de red; ajustes sólo por adenda.",
+    "policy_ref": "POL-002"
+  }
+]

@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.infrastructure.db.session import create_engine, create_schema, create_session_factory
+from app.infrastructure.seed import seed_database
 
 
 @pytest.fixture
@@ -19,3 +20,11 @@ async def engine(tmp_path: Path) -> AsyncIterator[AsyncEngine]:
 @pytest.fixture
 def session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
     return create_session_factory(engine)
+
+
+@pytest.fixture
+async def seeded_session_factory(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> async_sessionmaker[AsyncSession]:
+    await seed_database(session_factory, Path("data/fixtures"))
+    return session_factory

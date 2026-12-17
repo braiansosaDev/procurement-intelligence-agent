@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "code": "SUP-001",
+    "name": "Equipos del Sur S.A.",
+    "status": "active"
+  },
+  {
+    "id": 2,
+    "code": "SUP-002",
+    "name": "Papelera Austral S.R.L.",
+    "status": "active"
+  },
+  {
+    "id": 3,
+    "code": "SUP-003",
+    "name": "Servicios Andinos S.A.",
+    "status": "blocked"
+  },
+  {
+    "id": 4,
+    "code": "SUP-004",
+    "name": "Mobiliario Patagónico S.A.",
+    "status": "active"
+  },
+  {
+    "id": 5,
+    "code": "SUP-005",
+    "name": "Redes Cordilleranas S.A.",
+    "status": "active"
+  }
+]
