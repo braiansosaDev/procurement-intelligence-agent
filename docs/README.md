@@ -11,4 +11,5 @@ Contexto completo del Procurement Intelligence Agent. `AGENTS.md` (raíz) contie
 | [observability.md](observability.md) | Langfuse y métricas técnicas/funcionales |
 | [testing.md](testing.md) | Estrategia de tests, escenarios obligatorios y evaluaciones |
 | [decisions.md](decisions.md) | Decisiones técnicas con su porqué y alternativas descartadas |
-| [plan/](plan/README.md) | Plan de implementación por etapas y planes detallados de cada etapa |
+| [roadmap.md](roadmap.md) | Etapas de implementación, estado y agenda de la presentación |
+| [superpowers/plans/](superpowers/plans/) | Plan detallado de cada etapa (tareas TDD) |

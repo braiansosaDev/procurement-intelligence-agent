@@ -23,4 +23,4 @@ Requisitos del challenge técnico de AI Engineering. Uso de IA autorizado.
 
 - Código fuente.
 - README breve: ejecución, decisiones principales y supuestos.
-- Presentación de 20–30 minutos: problema y alcance, demo, decisiones técnicas, métricas y cómo analizarlas, mejoras productivas. Agenda en [plan/README.md](plan/README.md#etapa-5--presentación).
+- Presentación de 20–30 minutos: problema y alcance, demo, decisiones técnicas, métricas y cómo analizarlas, mejoras productivas. Agenda en [roadmap.md](roadmap.md#etapa-5--presentación).

@@ -6,7 +6,7 @@ Guía para cualquier agente de desarrollo que trabaje en este repositorio. Conti
 
 **Procurement Intelligence Agent**: servicio REST en Python donde un agente LangGraph investiga facturas de proveedores bloqueadas, concilia factura/OC/recepciones con reglas deterministas y propone incidencias que sólo se registran con aprobación humana. Challenge técnico de AI Engineering ([docs/challenge.md](docs/challenge.md)). Datos 100 % sintéticos.
 
-Etapa vigente y su plan: [docs/plan/README.md](docs/plan/README.md). No adelantar trabajo de etapas siguientes.
+Etapas y estado: [docs/roadmap.md](docs/roadmap.md). Plan detallado de cada etapa: `docs/superpowers/plans/`. No adelantar trabajo de etapas siguientes.
 
 ## Stack
 
@@ -70,7 +70,7 @@ Detalle y reglas de dependencia: [docs/architecture.md](docs/architecture.md) §
 ## Forma de trabajo
 
 - Leer este archivo, la etapa vigente y los docs que toque el cambio antes de modificar código.
-- Por etapas: plan detallado de la etapa en `docs/plan/`, TDD (test que falla → código → refactor), lint y tests después de cada cambio relevante.
+- Por etapas: plan detallado de la etapa en `docs/superpowers/plans/YYYY-MM-DD-stage-N-<tema>.md`, TDD (test que falla → código → refactor), lint y tests después de cada cambio relevante.
 - **APIs de LangChain, LangGraph y Langfuse:** verificar contra la versión del lock (docs oficiales o inspección del paquete instalado), no contra memoria ni ejemplos viejos.
 - Tests por defecto offline con LLM scripted y SQLite temporales. Si falta una credencial, probar offline y declarar exactamente qué no se pudo validar.
 - **No inventar** resultados de tests, métricas, trazas ni funcionalidades. Mostrar la salida real de los comandos.

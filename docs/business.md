@@ -47,11 +47,11 @@ Fixtures JSON y políticas Markdown en `data/`, importadas a SQLite con un coman
 |---|---|
 | Supplier | id, code, name, status (`active`, `blocked`) |
 | Contract | id, supplier_id, effective_from, effective_to, pricing_terms, policy_ref |
-| PurchaseOrder | id, number, supplier_id, currency, status, created_at |
+| PurchaseOrder | id, number, supplier_id, currency, status (`open`, `closed`), created_at |
 | PurchaseOrderLine | id, order_id, sku, description, quantity, unit_price |
-| Invoice | id, number, supplier_id, purchase_order_id (nullable), currency, status, issue_date, updated_at |
+| Invoice | id, number, supplier_id, purchase_order_id (nullable), currency, status (`received`, `blocked`), issue_date |
 | InvoiceLine | id, invoice_id, sku, quantity, unit_price |
-| GoodsReceipt | id, purchase_order_id, status (`confirmed`, `pending`, `rejected`), received_at |
+| GoodsReceipt | id, number, purchase_order_id, status (`confirmed`, `pending`, `rejected`), received_at |
 | GoodsReceiptLine | id, receipt_id, sku, quantity |
 | Incident | id, invoice_id, category, reason, evidence_refs, status, idempotency_key, thread_id, run_id, created_by, approved_by, created_at |
 
@@ -78,7 +78,7 @@ Documentos Markdown versionados en `data/policies/`, con IDs de fragmento citabl
 - `discrepancies`: lista tipada (`price_mismatch`, `quantity_not_received`, `sku_not_in_po`, `duplicate_invoice`, `supplier_blocked`), cada una con SKU, valores esperados/observados, diferencia absoluta y porcentual, y la regla aplicada.
 - `evidence_refs`: IDs de los registros usados (`invoice:FC-00482`, `po:OC-1001`, `receipt:REC-2001`, `policy:POL-002#2`).
 - `rules_applied`, `limitations` (p. ej., recepción `pending` ignorada).
-- `data_version`: hash de las fechas de actualización de factura, OC y recepciones, usado para detectar cambios antes de ejecutar (ver [architecture.md](architecture.md) §6).
+- `data_version`: hash SHA-256 del contenido canónico de los registros usados (factura, OC, recepciones, proveedor), usado para detectar cambios antes de ejecutar (ver [architecture.md](architecture.md) §6).
 
 Un error de integración **no** equivale a ausencia de datos ni a conciliación correcta: se informa como error. Para una factura `matched` se dice que concilia bajo las reglas simuladas, sin implicar autorización de pago.
 

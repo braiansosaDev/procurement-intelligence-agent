@@ -24,6 +24,12 @@ Registro breve: qué se decidió, por qué y qué se descartó. Material directo
 | D18 | Nodo `tools` propio en lugar de `ToolNode` | Retries tipados, errores legibles por el modelo y ledger de evidencias en un lugar | `ToolNode` + wrappers |
 | D19 | Búsqueda de políticas por keywords con IDs de fragmento | Suficiente para 4 documentos; no se llama “vectorial” | RAG con embeddings (extensión opcional) |
 | D20 | Una acción por propuesta; una sola escritura (`create_incident`) | Alcanza para demostrar HITL e idempotencia | `request_invoice_review`, múltiples acciones |
+| D21 | Importes y cantidades en SQLite como `TEXT` mediante un `TypeDecorator` de `Decimal` | SQLite no tiene tipo decimal: `Numeric` guarda `REAL` y pierde exactitud | `Numeric`; enteros en centavos (menos legible en fixtures y consultas) |
+| D22 | Esquema con `metadata.create_all`, sin migraciones en el MVP | Base local y reseteable; las migraciones no agregan señal al challenge | Alembic (mejora productiva) |
+| D23 | Dependencias agregadas por etapa, cada una cuando se usa | El lock refleja lo que realmente se ejecuta; menos superficie en cada etapa | Instalar todo el stack en la etapa 1 |
+| D24 | Motor de conciliación como función pura del dominio; el servicio de aplicación reúne los datos | Testeable sin base ni LLM; las reglas viven en un solo lugar | Lógica en repositorios o en las tools |
+| D25 | `data_version` = SHA-256 del contenido canónico de los registros usados | Detecta cambios reales sin depender de columnas `updated_at` | Timestamps de actualización |
+| D26 | `uv` usa sólo intérpretes del sistema (`python-preference = "only-system"`); Python 3.12 oficial instalado con `py install` | El Control de aplicaciones de Windows bloquea los binarios de Python sin firma que descarga `uv` | Desactivar el control (no corresponde); desarrollar sólo dentro de Docker |
 
 ## Simplificaciones respecto de la especificación inicial
 
