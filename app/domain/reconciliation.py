@@ -205,12 +205,11 @@ def _line_checks(
 def _price_check(
     sku: str, quantity: int, amount: Decimal, expected_price: Decimal
 ) -> list[Discrepancy]:
-    if quantity == 0:
+    # Zero tolerance (POL-002): compare exact totals, never a rounded average unit price.
+    expected_total = expected_price * quantity
+    if quantity == 0 or amount == expected_total:
         return []
     observed = to_money(amount / quantity)
-    if observed == expected_price:
-        return []
-    expected_total = expected_price * quantity
     difference = to_money(amount - expected_total)
     pct = percentage(difference, expected_total) if expected_total else None
     return [

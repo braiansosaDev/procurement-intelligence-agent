@@ -188,6 +188,29 @@ def test_same_sku_lines_are_aggregated():
     assert result.discrepancies == ()
 
 
+def test_price_difference_hidden_by_rounding_is_detected():
+    # Average unit price rounds back to the PO price, but the billed total is 0.01 higher.
+    po = make_po(lines=(PurchaseOrderLine("NB-14", "Notebook", 3, Decimal("100.00")),))
+    invoice = make_invoice(
+        lines=(
+            InvoiceLine("NB-14", 1, Decimal("100.00")),
+            InvoiceLine("NB-14", 1, Decimal("100.00")),
+            InvoiceLine("NB-14", 1, Decimal("100.01")),
+        )
+    )
+    result = reconcile(
+        invoice,
+        supplier=make_supplier(),
+        purchase_order=po,
+        receipts=[make_receipt(quantity=3)],
+        supplier_invoices=[invoice],
+    )
+    [price] = result.discrepancies
+    assert price.kind is DiscrepancyKind.PRICE_MISMATCH
+    assert price.difference == Decimal("0.01")
+    assert result.status is ReconciliationStatus.DISCREPANT
+
+
 def test_duplicate_detected_excluding_self_and_other_suppliers():
     invoice = make_invoice(id=2, number="FC 700")
     original = make_invoice(id=1, number="FC-00700")
