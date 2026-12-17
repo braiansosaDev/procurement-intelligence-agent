@@ -1,5 +1,6 @@
 """Runs one conversational turn of the graph and maps failures to public error codes."""
 
+import asyncio
 import logging
 import time
 from contextlib import AbstractContextManager
@@ -50,6 +51,8 @@ class Observability(Protocol):
         segment: int,
         input: dict[str, Any],
     ) -> AbstractContextManager[TraceHandle]: ...
+
+    def flush(self) -> None: ...
 
 
 SegmentStatus = Literal["completed", "interrupted", "failed"]
@@ -104,6 +107,17 @@ def _classify(error: Exception, run_id: str) -> dict[str, str]:
         return _public_error("llm_unavailable")
     logger.exception("Falla inesperada en el run %s", run_id)
     return _public_error("internal_error")
+
+
+async def _flush_traces(observability: Observability, run_id: str) -> None:
+    """Send the segment's trace now (off the event loop): a restart must not lose it.
+
+    Observability never breaks the business flow, so a failed flush is only logged.
+    """
+    try:
+        await asyncio.to_thread(observability.flush)
+    except Exception:
+        logger.warning("No se pudieron enviar las trazas del run %s.", run_id, exc_info=True)
 
 
 def _trace_input(graph_input: dict[str, Any] | Command) -> dict[str, Any]:
@@ -168,6 +182,8 @@ async def run_segment(
                 "error_code": error["code"] if error else None,
             }
         )
+    duration_ms = round((time.perf_counter() - started) * 1000)
+    await _flush_traces(observability, run_id)
     return SegmentResult(
         status=status,
         outcome=outcome,
@@ -175,7 +191,7 @@ async def run_segment(
         interrupt=interrupt,
         error=error,
         trace_id=handle.trace_id,
-        duration_ms=round((time.perf_counter() - started) * 1000),
+        duration_ms=duration_ms,
     )
 
 

@@ -76,6 +76,19 @@ async def test_approve_creates_one_incident(seeded_session_factory):
     assert out.value["approval"] == {"approved_by": "supervisor"}
 
 
+async def test_executed_action_is_reported_as_a_system_fact(seeded_session_factory):
+    # A later run must see that the system (not the model) registered the incident.
+    graph, _, intr = await propose(seeded_session_factory)
+    out = await resume(graph, approve(intr))
+    incident_id = out.value["outcome"]["incident_id"]
+    notice = out.value["messages"][-2]
+    assert isinstance(notice, ToolMessage) and notice.name == "submit_outcome"
+    assert notice.content.startswith("Acción ejecutada por el sistema")
+    assert incident_id in notice.content and "supervisor" in notice.content
+    assert f"incident:{incident_id}" in out.value["evidence_refs"]
+    assert f"incident:{incident_id}" in out.value["outcome"]["evidence_refs"]
+
+
 async def test_second_proposal_for_the_same_case_reports_the_open_incident(
     seeded_session_factory,
 ):

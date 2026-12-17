@@ -160,5 +160,8 @@ class NullObservability:
     def trace(self, **_: Any) -> Iterator[_NullHandle]:
         yield _NullHandle()
 
+    def flush(self) -> None:
+        return None
+
 
 NULL_OBS = NullObservability()

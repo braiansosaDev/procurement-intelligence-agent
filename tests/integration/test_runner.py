@@ -141,3 +141,28 @@ async def test_interrupt_is_reported_as_interrupted_segment(seeded_session_facto
     assert result.status == "interrupted" and result.outcome is None and result.error is None
     assert result.interrupt["type"] == "approval" and result.interrupt["id"]
     assert result.interrupt["proposed_action"]["invoice_number"] == "FC-00482"
+
+
+class _CountingObservability(type(NULL_OBS)):
+    def __init__(self) -> None:
+        self.flushes = 0
+
+    def flush(self) -> None:
+        self.flushes += 1
+
+
+@pytest.mark.parametrize("script", [[reconcile_482(), submit_482()], []])
+async def test_each_segment_flushes_its_trace(seeded_session_factory, script):
+    # Traces must leave the process at the end of every segment, success or failure:
+    # a restart between proposal and approval must not lose the proposal trace.
+    observability = _CountingObservability()
+    graph = make_test_graph(seeded_session_factory, ScriptedChatModel(script=script))
+    await run_turn(
+        graph,
+        thread_id="t1",
+        message="Investigá FC-00482",
+        actor="analyst",
+        observability=observability,
+        recursion_limit=40,
+    )
+    assert observability.flushes == 1

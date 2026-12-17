@@ -403,6 +403,20 @@ def make_await_approval_node() -> Node:
     return await_approval
 
 
+def _system_notice(result: Any, approved_by: str) -> str:
+    """How the model learns, in later runs, that the system (not itself) wrote the incident."""
+    incident = result.incident
+    if result.already_open:
+        fact = f"ya existía la incidencia abierta {incident.id}; no se creó otra"
+    else:
+        fact = f"incidencia {incident.id} registrada"
+    return (
+        f"Acción ejecutada por el sistema tras la aprobación de {approved_by} (supervisor): "
+        f"{fact} para la factura {incident.invoice_number} "
+        f"(categoría {incident.category.value}). Evidencia: incident:{incident.id}."
+    )
+
+
 def _executed_answer(result: Any) -> str:
     incident = result.incident
     label = f"la factura {incident.invoice_number} ({incident.category.value})"
@@ -431,17 +445,26 @@ def make_execute_action_node(
             requested_by="analyst",
             approved_by=approval["approved_by"],
         )
+        incident_ref = f"incident:{result.incident.id}"
         outcome = {
             "answer": _executed_answer(result),
             "outcome_type": "action_executed",
             "invoice_number": action["invoice_number"],
-            "evidence_refs": proposal["evidence_refs"],
+            "evidence_refs": [*proposal["evidence_refs"], incident_ref],
             "clarification": None,
             "proposed_action": None,
             "incident_id": result.incident.id,
             "already_open": result.already_open,
         }
-        return Command(goto="finalize", update={"outcome": outcome})
+        notice = _system_notice(result, approval["approved_by"])
+        return Command(
+            goto="finalize",
+            update={
+                "outcome": outcome,
+                "evidence_refs": [incident_ref],
+                "messages": _reply_unanswered(state, notice),
+            },
+        )
 
     return execute_action
 
