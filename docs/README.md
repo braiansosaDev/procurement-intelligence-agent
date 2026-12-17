@@ -13,3 +13,5 @@ Contexto completo del Procurement Intelligence Agent. `AGENTS.md` (raíz) contie
 | [decisions.md](decisions.md) | Decisiones técnicas con su porqué y alternativas descartadas |
 | [roadmap.md](roadmap.md) | Etapas de implementación, estado y agenda de la presentación |
 | [superpowers/plans/](superpowers/plans/) | Plan detallado de cada etapa (tareas TDD) |
+
+Para empezar, el [README raíz](../README.md) explica el proyecto, cómo correrlo y los resultados de evaluación.
