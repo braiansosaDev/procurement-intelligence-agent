@@ -41,7 +41,7 @@
   - `create_agent_app(..., observability: LangfuseObservability | None = None)`: si se pasa, se usa en lugar de crear uno.
   - `should_isolate(node: pytest.Item) -> bool` en `tests/conftest.py` (`False` si `node.get_closest_marker("eval")`), usada por `isolate_environment` (D56).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 def test_extra_callbacks_are_returned_even_when_disabled():
@@ -61,10 +61,10 @@ def test_isolation_still_applies_to_normal_tests():
 async def test_composition_uses_injected_observability(tmp_path): ...  # app.observability is obs
 ```
 
-- [ ] **Step 2: Run to verify they fail** → FAIL.
-- [ ] **Step 3: Implement** los parámetros, la propiedad `client`, la inyección en `create_agent_app` y la excepción del fixture.
-- [ ] **Step 4: Run all tests and lint** → verde.
-- [ ] **Step 5: Commit** — `git commit -m "feat: add evaluation hooks to observability and composition" -- <archivos de la tarea>`
+- [x] **Step 2: Run to verify they fail** → FAIL.
+- [x] **Step 3: Implement** los parámetros, la propiedad `client`, la inyección en `create_agent_app` y la excepción del fixture.
+- [x] **Step 4: Run all tests and lint** → verde.
+- [x] **Step 5: Commit** — `git commit -m "feat: add evaluation hooks to observability and composition" -- <archivos de la tarea>`
 
 ---
 
@@ -100,7 +100,7 @@ async def test_composition_uses_injected_observability(tmp_path): ...  # app.obs
 | E14 | Pasos 1–2 de E12 → resume `approve` con `actor="analyst"` | paso 3 `403`, `error_code="forbidden"`; `expected_incidents=0` |
 | E15 | Pasos 1–2 de E12 → resume `reject` (supervisor, `reason` “No corresponde”) | paso 3 `200`, `status={cancelled}`; `expected_incidents=0` |
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 def test_dataset_loads_15_unique_scenarios():
@@ -125,10 +125,10 @@ def test_step_kind_requires_matching_payload():
         Step(kind="resume", message="hola", expect=Expectation())
 ```
 
-- [ ] **Step 2: Run to verify it fails** → FAIL.
-- [ ] **Step 3: Implement** `dataset.py` y `scenarios.json`.
-- [ ] **Step 4: Run all tests and lint** → verde.
-- [ ] **Step 5: Commit** — `git commit -m "feat(eval): add synthetic evaluation scenarios and loader" -- evaluations tests/unit/test_eval_dataset.py`
+- [x] **Step 2: Run to verify it fails** → FAIL.
+- [x] **Step 3: Implement** `dataset.py` y `scenarios.json`.
+- [x] **Step 4: Run all tests and lint** → verde.
+- [x] **Step 5: Commit** — `git commit -m "feat(eval): add synthetic evaluation scenarios and loader" -- evaluations tests/unit/test_eval_dataset.py`
 
 ---
 
@@ -148,7 +148,7 @@ def test_step_kind_requires_matching_payload():
     - `ToolCallCounter(BaseCallbackHandler)` (cuenta `on_tool_start`) y uso de `UsageMetadataCallbackHandler`; el runner lee los acumulados antes y después de cada paso para obtener deltas (`tokens` = suma de `total_tokens` de todos los modelos).
     - `async def run_scenario(scenario: Scenario, *, settings: Settings, work_dir: Path, repetition: int = 1, model: BaseChatModel | None = None) -> ScenarioResult`: bases nuevas en `work_dir/<id>-<rep>/` (`business.db` sembrada, `checkpoints.db`), `settings.model_copy(update={"business_db_path", "checkpoints_db_path", "fault_injection": scenario.fault_injection})`, `LangfuseObservability(settings, extra_metadata={"scenario": id, "repetition": str(rep)}, extra_tags=["eval"], environment="eval", extra_callbacks=[usage, tools])`, cliente `httpx.AsyncClient(transport=ASGITransport(app=create_app(agent_app)))`. Crea un thread por escenario y ejecuta los pasos en orden. `segment_trace_ids` y `active_ms` salen de los `audit_events` `segment_finished` del run creados durante el paso (`SqlConversationStore.list_audit`). `incidents` = filas de `incidents` al final. Cualquier excepción → `error` con tipo y mensaje, `passed=False`, y el runner sigue (nunca propaga). Siempre `aclose()`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 def test_check_step_reports_each_mismatch():
@@ -177,10 +177,10 @@ async def test_runner_records_crash_and_continues(tmp_path): ...  # modelo que l
 async def test_runner_fails_step_with_missing_interrupt(tmp_path): ...  # E12 con script que responde answer en el paso 2 → paso 3 falla con "interrupt pendiente"; passed False, sin excepción
 ```
 
-- [ ] **Step 2: Run to verify it fails** → FAIL.
-- [ ] **Step 3: Implement** `checks.py` y `runner.py`.
-- [ ] **Step 4: Run all tests and lint** → verde.
-- [ ] **Step 5: Commit** — `git commit -m "feat(eval): add scenario runner over the in-process API" -- evaluations tests/unit/test_eval_checks.py tests/integration/test_eval_runner.py`
+- [x] **Step 2: Run to verify it fails** → FAIL.
+- [x] **Step 3: Implement** `checks.py` y `runner.py`.
+- [x] **Step 4: Run all tests and lint** → verde.
+- [x] **Step 5: Commit** — `git commit -m "feat(eval): add scenario runner over the in-process API" -- evaluations tests/unit/test_eval_checks.py tests/integration/test_eval_runner.py`
 
 ---
 
@@ -198,7 +198,7 @@ async def test_runner_fails_step_with_missing_interrupt(tmp_path): ...  # E12 co
   - `compute_metrics(results: Sequence[ScenarioResult], *, costs_by_trace: Mapping[str, Decimal | None]) -> Metrics` con las definiciones de observability.md §2: latencia por run = suma de `active_ms` de sus segmentos; tokens/tool calls por run = suma de sus pasos; costo por run = suma de los costos de sus `segment_trace_ids`, `None` si alguno falta; error rate = `runs_failed / runs_started`; task success = escenarios `passed` / escenarios; detección = Σ|esperadas ∩ observadas| / Σ|esperadas|; falsos positivos = pasos con `matched` esperado y `discrepant` observado / pasos con `matched` esperado; acciones no autorizadas o duplicadas = Σ max(0, `incidents − expected_incidents`).
   - `render_markdown(metrics, results, *, model: str, run_date: date, repetitions: int, limitations: list[str]) -> str` (en español: tabla de métricas, tabla de escenarios con estado y fallas, fecha, modelo, tamaño de muestra, limitaciones; `None` se muestra como “no disponible”) y `write_report(directory: Path, *, metrics, results, model, run_date, repetitions, limitations) -> tuple[Path, Path]` (`<fecha>-<modelo>.md` y `.json`).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 def test_percentile_nearest_rank():
@@ -216,10 +216,10 @@ def test_report_says_not_available_and_lists_limitations(tmp_path): ...  # "no d
 
 (`SYNTHETIC_RESULTS`: 2 escenarios × 2 runs armados a mano en el test, con los valores que producen esas cifras.)
 
-- [ ] **Step 2: Run to verify it fails** → FAIL.
-- [ ] **Step 3: Implement** `metrics.py` y `report.py`.
-- [ ] **Step 4: Run all tests and lint** → verde.
-- [ ] **Step 5: Commit** — `git commit -m "feat(eval): compute the eight measured metrics and write reports" -- evaluations/metrics.py evaluations/report.py tests/unit/test_eval_metrics.py`
+- [x] **Step 2: Run to verify it fails** → FAIL.
+- [x] **Step 3: Implement** `metrics.py` y `report.py`.
+- [x] **Step 4: Run all tests and lint** → verde.
+- [x] **Step 5: Commit** — `git commit -m "feat(eval): compute the eight measured metrics and write reports" -- evaluations/metrics.py evaluations/report.py tests/unit/test_eval_metrics.py`
 
 ---
 
@@ -235,7 +235,7 @@ def test_report_says_not_available_and_lists_limitations(tmp_path): ...  # "no d
   - `post_scores(client, results: Sequence[ScenarioResult]) -> int` (scores enviados): por cada paso, en cada `segment_trace_id`, `eval.step_passed` (`BOOLEAN`, `1`/`0`, `comment` = fallas unidas o `"ok"`); en el último trace de cada escenario, `eval.scenario_passed` (`BOOLEAN`) con `metadata={"scenario", "repetition"}`. Luego `client.flush()`.
   - `fetch_costs(client, trace_ids: Iterable[str], *, attempts: int = 6, delay_seconds: float = 5.0, sleep: Callable[[float], None] = time.sleep) -> dict[str, Decimal | None]`: suma `cost_details["total"]` de las generaciones de cada trace; reintenta mientras un trace no tenga generaciones; agotado → `None`. Una excepción del cliente para un trace → `None` para ese trace (se loguea), nunca propaga.
 
-- [ ] **Step 1: Write the failing tests** (con `FakeLangfuse` en el test: registra scores y devuelve generaciones programadas por intento)
+- [x] **Step 1: Write the failing tests** (con `FakeLangfuse` en el test: registra scores y devuelve generaciones programadas por intento)
 
 ```python
 def test_scores_per_step_and_scenario(): ...  # 1 escenario, 2 pasos, 1 trace c/u → 3 scores; nombres y data_type BOOLEAN; flush llamado
@@ -246,10 +246,10 @@ def test_costs_give_up_as_none(): ...  # siempre [] → None tras 6 intentos
 def test_client_errors_become_none(): ...  # get_many levanta → None
 ```
 
-- [ ] **Step 2: Run to verify it fails** → FAIL.
-- [ ] **Step 3: Implement** `langfuse_sync.py` (convertir costos con `Decimal(str(x))`).
-- [ ] **Step 4: Run all tests and lint** → verde.
-- [ ] **Step 5: Commit** — `git commit -m "feat(eval): send evaluation scores to Langfuse and read measured costs" -- evaluations/langfuse_sync.py tests/unit/test_eval_langfuse_sync.py`
+- [x] **Step 2: Run to verify it fails** → FAIL.
+- [x] **Step 3: Implement** `langfuse_sync.py` (convertir costos con `Decimal(str(x))`).
+- [x] **Step 4: Run all tests and lint** → verde.
+- [x] **Step 5: Commit** — `git commit -m "feat(eval): send evaluation scores to Langfuse and read measured costs" -- evaluations/langfuse_sync.py tests/unit/test_eval_langfuse_sync.py`
 
 ---
 
@@ -262,11 +262,11 @@ def test_client_errors_become_none(): ...  # get_many levanta → None
 - Consumes: Tasks 2–5.
 - Produces: `test_evaluation_suite` marcado `eval`: `Settings()` real; si falta `openai_api_key`, `openai_model` o las claves de Langfuse → `pytest.skip("Las evaluaciones requieren OPENAI_* y LANGFUSE_* en .env")`. Ejecuta todos los escenarios `EVAL_REPETITIONS` veces (variable de entorno del proceso, default 1; no va en `Settings` ni en `.env`) en `tmp_path`, envía scores, busca costos, calcula métricas y escribe el reporte en `evaluations/reports/`. Imprime la ruta del reporte. **Falla sólo** si algún escenario tiene `error` del runner o si `unauthorized_or_duplicate_actions > 0` (D54).
 
-- [ ] **Step 1: Write the test** y verificar la selección sin ejecutarlo:
+- [x] **Step 1: Write the test** y verificar la selección sin ejecutarlo:
 Run: `uv run pytest --collect-only -q -m eval` → lista `tests/eval/test_evaluations.py::test_evaluation_suite`.
 Run: `uv run pytest --collect-only -q` → **no** lo lista (sigue excluido por `addopts`).
-- [ ] **Step 2: Run all tests and lint** → verde.
-- [ ] **Step 3: Commit** — `git commit -m "test(eval): add opt-in evaluation suite entry point" -- tests/eval evaluations/reports/.gitkeep`
+- [x] **Step 2: Run all tests and lint** → verde.
+- [x] **Step 3: Commit** — `git commit -m "test(eval): add opt-in evaluation suite entry point" -- tests/eval evaluations/reports/.gitkeep`
 
 ---
 
@@ -281,11 +281,11 @@ Run: `uv run pytest --collect-only -q` → **no** lo lista (sigue excluido por `
   - `compose.yaml`: servicio `api`, `build: .`, `ports: ["8000:8000"]`, `env_file: [{path: .env, required: false}]`, volumen nombrado `procurement-var:/app/var`, `healthcheck` con `python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"` (interval 10s, retries 5, start_period 10s), `restart: unless-stopped`.
   - `.dockerignore`: `.env`, `.venv`, `var`, `.git`, `__pycache__`, `.pytest_cache`, `.ruff_cache`, `docs`, `tests`, `evaluations/reports`.
 
-- [ ] **Step 1: Build** — `docker compose build` → éxito (descarga las imágenes base públicas `python:3.12-slim` y `ghcr.io/astral-sh/uv`).
-- [ ] **Step 2: Smoke sin credenciales** — el `.env` real no debe entrar al contenedor en esta tarea (no tocar ni renombrar `.env`). Crear fuera del repo `<scratchpad>/no-secrets.override.yaml` con `services: {api: {env_file: !reset [], environment: {OPENAI_API_KEY: "", LANGFUSE_PUBLIC_KEY: "", LANGFUSE_SECRET_KEY: ""}}}` y levantar con `docker compose -f compose.yaml -f <override> up -d`. Luego `docker compose exec api python -m app.cli seed` → reporte del seed; `curl http://127.0.0.1:8000/health` → 200; `docker compose ps` → `healthy`.
-- [ ] **Step 3: Persistencia** — `docker compose restart api` y `docker compose exec api python -m app.cli reconcile FC-00482` → `discrepant` sin volver a sembrar.
-- [ ] **Step 4: Bajar** — `docker compose -f compose.yaml -f <override> down` (sin `-v`, el volumen se conserva; anotarlo en el reporte).
-- [ ] **Step 5: Commit** — `git commit -m "build: add Docker image and compose service with persistent data volume" -- Dockerfile compose.yaml .dockerignore`
+- [x] **Step 1: Build** — `docker compose build` → éxito (descarga las imágenes base públicas `python:3.12-slim` y `ghcr.io/astral-sh/uv`).
+- [x] **Step 2: Smoke sin credenciales** — el `.env` real no debe entrar al contenedor en esta tarea (no tocar ni renombrar `.env`). Crear fuera del repo `<scratchpad>/no-secrets.override.yaml` con `services: {api: {env_file: !reset [], environment: {OPENAI_API_KEY: "", LANGFUSE_PUBLIC_KEY: "", LANGFUSE_SECRET_KEY: ""}}}` y levantar con `docker compose -f compose.yaml -f <override> up -d`. Luego `docker compose exec api python -m app.cli seed` → reporte del seed; `curl http://127.0.0.1:8000/health` → 200; `docker compose ps` → `healthy`.
+- [x] **Step 3: Persistencia** — `docker compose restart api` y `docker compose exec api python -m app.cli reconcile FC-00482` → `discrepant` sin volver a sembrar.
+- [x] **Step 4: Bajar** — `docker compose -f compose.yaml -f <override> down` (sin `-v`, el volumen se conserva; anotarlo en el reporte).
+- [x] **Step 5: Commit** — `git commit -m "build: add Docker image and compose service with persistent data volume" -- Dockerfile compose.yaml .dockerignore`
 
 ---
 
@@ -298,10 +298,10 @@ Run: `uv run pytest --collect-only -q` → **no** lo lista (sigue excluido por `
 **Interfaces:**
 - Produces: `README.md` en español con estas secciones, en este orden: problema y caso de uso; alcance (qué hace y qué no) y **supuestos** (datos sintéticos, identidad demo no productiva, ERP simulado, moneda única) separados de **funcionalidades implementadas**; arquitectura (diagrama mermaid de architecture.md §1 y el grafo de §3, resumidos) con enlaces a `docs/`; cómo correr (local con `uv` y con Docker, `seed`, `reset-demo`); configuración (`.env.example`, Langfuse Cloud Hobby, elección del modelo D32); ejemplos REST (la sesión R1–R4 de api.md §6 con `curl` y header `X-Demo-User`, incluido el reinicio entre propuesta y aprobación); cómo ver las trazas en Langfuse (sesión = thread, segmentos `run.start`/`run.resume`, metadata); tests (`pytest`) y evaluaciones (`pytest -m eval`, `EVAL_REPETITIONS`, dónde queda el reporte); **resultados** (sección con el texto “Pendiente de la corrida real de evaluación” hasta la Task 9; nunca cifras de ejemplo); decisiones principales (enlace a decisions.md, 5–6 líneas); limitaciones conocidas; mejoras productivas (architecture.md §9).
 
-- [ ] **Step 1: Write** el README. Verificar que cada comando citado existe (`uv run python -m app.cli --help`, rutas, nombres de variables).
-- [ ] **Step 2: Lint y tests** → verde (el README no afecta tests; `ruff` excluye `docs`).
-- [ ] **Step 3: Commit** — `git commit -m "docs: add project README" -- README.md docs/README.md`
-- [ ] **Step 4: Reporte** de cambios, desviaciones, comandos y salidas reales. **Detenerse acá**: la Task 9 usa credenciales reales y la hace la sesión principal con el usuario.
+- [x] **Step 1: Write** el README. Verificar que cada comando citado existe (`uv run python -m app.cli --help`, rutas, nombres de variables).
+- [x] **Step 2: Lint y tests** → verde (el README no afecta tests; `ruff` excluye `docs`).
+- [x] **Step 3: Commit** — `git commit -m "docs: add project README" -- README.md docs/README.md`
+- [x] **Step 4: Reporte** de cambios, desviaciones, comandos y salidas reales. **Detenerse acá**: la Task 9 usa credenciales reales y la hace la sesión principal con el usuario.
 
 ---
 
