@@ -1,5 +1,7 @@
 """Shared helpers to build and drive the agent graph in offline tests."""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -100,3 +102,24 @@ async def ask(
         {"configurable": {"thread_id": thread_id}},
         durability="sync",
     )
+
+
+class _NullHandle:
+    trace_id: str | None = None
+
+    def finish(self, output: dict[str, Any]) -> None:
+        return None
+
+
+class NullObservability:
+    """Observability double: no callbacks, no traces."""
+
+    def callbacks(self) -> list[Any]:
+        return []
+
+    @contextmanager
+    def trace(self, **_: Any) -> Iterator[_NullHandle]:
+        yield _NullHandle()
+
+
+NULL_OBS = NullObservability()
