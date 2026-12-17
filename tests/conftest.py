@@ -28,3 +28,16 @@ async def seeded_session_factory(
 ) -> async_sessionmaker[AsyncSession]:
     await seed_database(session_factory, Path("data/fixtures"))
     return session_factory
+
+
+@pytest.fixture(autouse=True)
+def isolate_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Empty credentials win over any real ``.env``: tests never reach OpenAI or Langfuse."""
+    for name in (
+        "OPENAI_API_KEY",
+        "OPENAI_MODEL",
+        "LANGFUSE_PUBLIC_KEY",
+        "LANGFUSE_SECRET_KEY",
+        "FAULT_INJECTION",
+    ):
+        monkeypatch.setenv(name, "")
