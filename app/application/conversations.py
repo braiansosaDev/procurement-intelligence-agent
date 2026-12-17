@@ -6,12 +6,17 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 
-from app.agent.runner import Observability, SegmentResult, run_segment
+from app.agent.runner import Observability, SegmentResult, SegmentStatus, run_segment
 from app.application.errors import ConflictError, ForbiddenError, NotFoundError
 from app.domain.runs import RESUME_ALLOWED, RESUME_ROLES, RunStatus
 from app.infrastructure.db.conversation_store import RunRecord, SqlConversationStore, ThreadRecord
 
 _APPROVAL_DECISIONS = frozenset({"approve", "reject", "revise"})
+
+RECOVERY_ERROR = {
+    "code": "needs_manual_recovery",
+    "message": "El run se interrumpió por un reinicio y requiere revisión manual.",
+}
 
 
 class ConversationService:
@@ -136,6 +141,40 @@ class ConversationService:
         command = Command(resume={**decision, "actor": actor})
         return await self._execute(claimed, command, actor=actor, trace_name="run.resume")
 
+    # ---- recovery ----------------------------------------------------------------------
+
+    async def recover(self) -> list[str]:
+        """Reconcile runs left in ``running`` by a restart against their checkpoints (section 7).
+
+        The two SQLite files share no transaction. The checkpoint is the source of truth for
+        where the graph stopped; nothing is re-executed here, so no write can be repeated.
+        """
+        recovered: list[str] = []
+        for run in await self._store.list_runs_by_status([RunStatus.RUNNING]):
+            snapshot = await self._graph.aget_state({"configurable": {"thread_id": run.thread_id}})
+            values = snapshot.values or {}
+            mine = values.get("run_id") == run.id
+            changes: dict[str, Any]
+            if mine and snapshot.interrupts:
+                interrupt = {"id": snapshot.interrupts[0].id, **snapshot.interrupts[0].value}
+                changes = _changes_for(_recovered("interrupted", interrupt=interrupt))
+            elif mine and not snapshot.next and values.get("outcome"):
+                changes = _changes_for(
+                    _recovered(
+                        "completed",
+                        outcome=values["outcome"],
+                        reconciliation=values.get("reconciliation"),
+                    )
+                )
+            else:
+                changes = {"status": RunStatus.FAILED, "error": dict(RECOVERY_ERROR)}
+            updated = await self._store.transition(
+                run.id, expected_version=run.version, expected_status=RunStatus.RUNNING, **changes
+            )
+            await self._audit_transition(updated, RunStatus.RUNNING, updated.status, "system")
+            recovered.append(run.id)
+        return recovered
+
     # ---- segment execution -------------------------------------------------------------
 
     async def _execute(
@@ -223,3 +262,21 @@ def _changes_for(result: SegmentResult) -> dict[str, Any]:
         "outcome": outcome,
         "reconciliation": result.reconciliation,
     }
+
+
+def _recovered(
+    status: SegmentStatus,
+    *,
+    interrupt: dict[str, Any] | None = None,
+    outcome: dict[str, Any] | None = None,
+    reconciliation: dict[str, Any] | None = None,
+) -> SegmentResult:
+    return SegmentResult(
+        status=status,
+        outcome=outcome,
+        reconciliation=reconciliation,
+        interrupt=interrupt,
+        error=None,
+        trace_id=None,
+        duration_ms=0,
+    )
