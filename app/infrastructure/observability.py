@@ -28,7 +28,7 @@ class _TraceHandle:
             return
         metadata = {
             key: str(output[key])
-            for key in ("status", "outcome_type", "error_code")
+            for key in ("status", "outcome_type", "interrupt_type", "error_code")
             if output.get(key)
         }
         self._span.update(output=output, metadata=metadata)

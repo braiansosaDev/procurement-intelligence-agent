@@ -6,6 +6,7 @@ from app.agent.runner import ERROR_MESSAGES, run_turn
 from tests.support.agent import (
     NULL_OBS,
     make_test_graph,
+    propose_482,
     reconcile_482,
     submit_482,
     submit_contract,
@@ -131,3 +132,12 @@ async def test_other_llm_api_errors_stay_llm_unavailable(seeded_session_factory)
     graph = make_test_graph(seeded_session_factory, model)
     result = await _turn(graph, "Hola")
     assert result.error["code"] == "llm_unavailable"
+
+
+async def test_interrupt_is_reported_as_interrupted_segment(seeded_session_factory):
+    model = ScriptedChatModel(script=[reconcile_482(), propose_482()])
+    graph = make_test_graph(seeded_session_factory, model)
+    result = await _turn(graph, "Prepará una incidencia")
+    assert result.status == "interrupted" and result.outcome is None and result.error is None
+    assert result.interrupt["type"] == "approval" and result.interrupt["id"]
+    assert result.interrupt["proposed_action"]["invoice_number"] == "FC-00482"

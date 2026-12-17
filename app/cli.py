@@ -73,6 +73,8 @@ def _run_summary(result: AgentRunResult) -> dict[str, Any]:
     }
     if result.reconciliation is not None:
         summary["reconciliation"] = {"status": result.reconciliation["status"]}
+    if result.interrupt is not None:
+        summary["interrupt"] = result.interrupt
     summary |= {
         "error": result.error,
         "run_id": result.run_id,
@@ -101,10 +103,13 @@ async def _ask(settings: Settings, message: str, thread_id: str) -> int:
         await app.aclose()
     if result.outcome is not None:
         print(result.outcome["answer"], end="\n\n")
+    elif result.interrupt is not None:
+        prompt = result.interrupt.get("question") or result.interrupt.get("message", "")
+        print(prompt, end="\n\n")
     if result.error is not None:
         print(result.error["message"], file=sys.stderr)
     print(json.dumps(_run_summary(result), ensure_ascii=False, indent=2))
-    return 0 if result.status == "completed" else 1
+    return 0 if result.status in ("completed", "interrupted") else 1
 
 
 def _build_parser() -> argparse.ArgumentParser:
