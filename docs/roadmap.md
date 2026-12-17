@@ -69,8 +69,10 @@ Objetivo 25 minutos:
 | Langfuse, métricas y evaluación | 4 |
 | Mejoras productivas | 2 |
 
-Preparar fixtures e IDs conocidos, trazas generadas en los días previos (retención de 30 días) y capturas como contingencia de red. Nunca presentar una simulación como ejecución real.
+La demo se hace desde la interfaz web (`/ui/analista` y `/ui/supervisor`), con Swagger como respaldo. Preparar fixtures e IDs conocidos, trazas generadas en los días previos (retención de 30 días) y capturas como contingencia de red. Nunca presentar una simulación como ejecución real.
 
 ## Fuera del plan salvo pedido explícito
 
-RAG vectorial, SSE, procesamiento masivo, `Idempotency-Key` HTTP, `ReviewRequest`, outbox, frontend.
+RAG vectorial, SSE, procesamiento masivo, `Idempotency-Key` HTTP, `ReviewRequest`, outbox, frontend productivo.
+
+Agregado a pedido después de la etapa 4: bandeja de aprobaciones del supervisor e interfaz web de demo para analista y supervisor (D57, D58).

@@ -21,7 +21,7 @@ Detalle del dominio, datos y políticas: [docs/business.md](docs/business.md).
 - Conserva el contexto entre runs del mismo thread y los checkpoints sobreviven al reinicio.
 - Traza cada segmento en Langfuse y mide un dataset de evaluación propio.
 
-**Qué no hace:** pagos, aprobación de facturas para pago, liberación de bloqueos, OCR, frontend, autenticación corporativa, integraciones bancarias, multiagentes ni workers distribuidos.
+**Qué no hace:** pagos, aprobación de facturas para pago, liberación de bloqueos, OCR, frontend productivo (la interfaz web es de demo), autenticación corporativa, integraciones bancarias, multiagentes ni workers distribuidos.
 
 ### Supuestos (simplificaciones declaradas, no funcionalidades)
 
@@ -33,13 +33,13 @@ Detalle del dominio, datos y políticas: [docs/business.md](docs/business.md).
 
 ### Funcionalidades implementadas
 
-API REST de threads, runs, resume e incidencias; grafo LangGraph con interrupts de aclaración y aprobación; conciliación determinista; validación de evidencia citada contra un ledger; control de roles; idempotencia de la incidencia; persistencia durable de checkpoints; fault injection determinista; trazas en Langfuse; runner de evaluación opt-in; imagen Docker.
+API REST de threads, runs, resume e incidencias (con bandeja de aprobaciones para el supervisor); interfaz web para analista y supervisor; grafo LangGraph con interrupts de aclaración y aprobación; conciliación determinista; validación de evidencia citada contra un ledger; control de roles; idempotencia de la incidencia; persistencia durable de checkpoints; fault injection determinista; trazas en Langfuse; runner de evaluación opt-in; imagen Docker.
 
 ## Arquitectura
 
 ```mermaid
 flowchart TD
-    C[Cliente / Swagger] --> A[FastAPI]
+    C[Interfaz web / Swagger / cliente REST] --> A[FastAPI]
     A --> S[Servicios de aplicación: threads, runs, incidencias]
     S --> G[LangGraph: orquestación y estado]
     G --> L[LangChain: ChatOpenAI + tools]
@@ -80,7 +80,7 @@ Requisitos: Python 3.12 y [`uv`](https://docs.astral.sh/uv/).
 uv sync                                  # dependencias exactas del lock
 cp .env.example .env                     # completar OPENAI_* y LANGFUSE_* (ver Configuración)
 uv run python -m app.cli seed            # importa las fixtures (idempotente)
-uv run uvicorn app.main:app --reload     # API en http://127.0.0.1:8000, Swagger en /docs
+uv run uvicorn app.main:app --reload     # API en http://127.0.0.1:8000, Swagger en /docs, interfaz web en /ui
 ```
 
 Otros comandos de la CLI (`uv run python -m app.cli --help`):
@@ -105,6 +105,15 @@ docker compose down                      # conserva el volumen; `down -v` lo bor
 
 `compose.yaml` lee el `.env` si existe (es opcional). `var/` (bases SQLite) vive en el volumen nombrado `procurement-var`. Sin claves de OpenAI la API arranca igual (salud y consultas); los runs fallan con `llm_misconfigured`.
 
+## Interfaz web
+
+Con el servicio en marcha, abrí `http://127.0.0.1:8000/ui` (también es el destino de `/`). Es una interfaz estática servida por la misma app (HTML/CSS/JS sin build, sin CDN, funciona offline y en Docker) que usa la API REST con el header demo `X-Demo-User`; no es autenticación productiva (D58).
+
+- **Analista** (`/ui/analista`): lista de investigaciones, conversación con el agente, respuesta a aclaraciones, pedido de revisión o cancelación de propuestas y un panel de detalle del run con la conciliación calculada por el motor (no por el LLM), la evidencia y el `run_id` para buscarlo en Langfuse.
+- **Supervisor** (`/ui/supervisor`): bandeja de aprobaciones pendientes de todos los threads (`GET /api/v1/runs?status=waiting_for_approval`), detalle de la propuesta con su impacto y acciones Aprobar (con confirmación) o Rechazar.
+
+Los textos de la API y del LLM se muestran siempre como texto, nunca como HTML. Sin claves de OpenAI las páginas cargan, pero los runs fallan con `llm_misconfigured`.
+
 ## Configuración
 
 Copiar [`.env.example`](.env.example) a `.env` (ignorado por git; los secretos nunca van en código ni en el repo) y completar:
@@ -115,7 +124,7 @@ Copiar [`.env.example`](.env.example) a `.env` (ignorado por git; los secretos n
 
 ## Ejemplos REST
 
-Sesión de [docs/api.md](docs/api.md) §6 con `curl` (Swagger en `/docs` hace lo mismo). Las respuestas se leen con `jq` o a ojo; los IDs los genera el servicio.
+Sesión de [docs/api.md](docs/api.md) §6 con `curl` (Swagger en `/docs` hace lo mismo). Las respuestas se leen con `jq` o a ojo; los IDs los genera el servicio. Para recorrer lo mismo con interfaz, usá la [interfaz web](#interfaz-web).
 
 ```bash
 BASE=http://127.0.0.1:8000/api/v1

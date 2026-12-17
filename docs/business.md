@@ -37,7 +37,7 @@ Casos principales:
 
 Ejemplo: «Investigá la factura FC-00482» → «¿Qué dice el contrato?» → «¿Qué pasa con los equipos faltantes?» → «Prepará una incidencia y solicitame aprobación».
 
-**Fuera de alcance:** pagos reales, cambios de cuentas bancarias, aprobación de facturas para pago, liberación de bloqueos, OCR, frontend, autenticación corporativa, integraciones bancarias reales, multiagentes, workers distribuidos, Redis/Celery, cloud, MCP, notificaciones reales. Extensiones opcionales que no forman parte de la primera versión: RAG vectorial, SSE, procesamiento masivo.
+**Fuera de alcance:** pagos reales, cambios de cuentas bancarias, aprobación de facturas para pago, liberación de bloqueos, OCR, frontend productivo (sólo una interfaz web de demo, D58), autenticación corporativa, integraciones bancarias reales, multiagentes, workers distribuidos, Redis/Celery, cloud, MCP, notificaciones reales. Extensiones opcionales que no forman parte de la primera versión: RAG vectorial, SSE, procesamiento masivo.
 
 ## 4. Datos simulados
 
