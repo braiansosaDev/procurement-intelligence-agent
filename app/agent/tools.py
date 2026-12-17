@@ -152,7 +152,12 @@ def build_read_tools(
         order = await erp.get_purchase_order_by_number(number)
         if order is None:
             raise ResourceNotFoundError("purchase_order", number)
-        return _result(_purchase_order_data(order), [f"po:{order.number}"])
+        supplier = await erp.get_supplier(order.supplier_id)
+        data = {**_purchase_order_data(order), "supplier_code": supplier.code if supplier else None}
+        refs = [f"po:{order.number}"]
+        if supplier:
+            refs.append(f"supplier:{supplier.code}")
+        return _result(data, refs)
 
     async def get_goods_receipts(purchase_order_number: str) -> dict[str, Any]:
         order = await erp.get_purchase_order_by_number(purchase_order_number)

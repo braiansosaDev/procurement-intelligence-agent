@@ -1,3 +1,5 @@
+import openai
+import pytest
 from langchain_core.messages import HumanMessage
 
 from app.agent.runner import ERROR_MESSAGES, run_turn
@@ -8,7 +10,7 @@ from tests.support.agent import (
     submit_482,
     submit_contract,
 )
-from tests.support.scripted_model import ScriptedChatModel, tool_call
+from tests.support.scripted_model import FailingChatModel, ScriptedChatModel, tool_call
 
 
 async def _turn(graph, message, thread_id="t1", recursion_limit=40):
@@ -97,3 +99,35 @@ async def test_llm_api_error_is_llm_unavailable(seeded_session_factory):
     graph = make_test_graph(seeded_session_factory, FailingModel(script=[]))
     result = await _turn(graph, "Hola")
     assert result.status == "failed" and result.error["code"] == "llm_unavailable"
+
+
+def _openai_error(cls, status):
+    import httpx
+
+    request = httpx.Request("POST", "https://api.openai.com/v1/chat/completions")
+    return cls(message="boom", response=httpx.Response(status, request=request), body=None)
+
+
+@pytest.mark.parametrize(
+    ("error_class", "status"),
+    [
+        (openai.AuthenticationError, 401),
+        (openai.PermissionDeniedError, 403),
+        (openai.NotFoundError, 404),
+    ],
+)
+async def test_llm_configuration_errors_are_llm_misconfigured(
+    seeded_session_factory, error_class, status
+):
+    model = FailingChatModel(script=[], error=_openai_error(error_class, status))
+    graph = make_test_graph(seeded_session_factory, model)
+    result = await _turn(graph, "Hola")
+    assert result.status == "failed" and result.error["code"] == "llm_misconfigured"
+    assert result.error["message"] == ERROR_MESSAGES["llm_misconfigured"]
+
+
+async def test_other_llm_api_errors_stay_llm_unavailable(seeded_session_factory):
+    model = FailingChatModel(script=[], error=_openai_error(openai.InternalServerError, 500))
+    graph = make_test_graph(seeded_session_factory, model)
+    result = await _turn(graph, "Hola")
+    assert result.error["code"] == "llm_unavailable"

@@ -64,3 +64,9 @@ async def test_argument_bounds_are_validated(tools):
 
 def test_tool_names_and_order(tools):
     assert tuple(tools) == READ_TOOL_NAMES
+
+
+async def test_purchase_order_includes_supplier_code(tools):
+    out = await tools["get_purchase_order"].ainvoke({"number": "OC-1001"})
+    assert out["data"]["supplier_code"] == "SUP-001"
+    assert "supplier:SUP-001" in out["evidence_refs"] and "po:OC-1001" in out["evidence_refs"]

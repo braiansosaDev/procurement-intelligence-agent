@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 
 import pytest
 
@@ -90,3 +92,14 @@ def test_ask_failure_returns_one(env, capsys, monkeypatch):
     captured = capsys.readouterr()
     assert json.loads(captured.out)["error"]["code"] == "internal_error"
     assert captured.err.strip() != ""
+
+
+def test_cli_output_is_utf8_when_piped(env):
+    """Piped stdout (as in Git Bash) must not fall back to cp1252."""
+    subprocess.run([sys.executable, "-m", "app.cli", "seed"], check=True, capture_output=True)
+    out = subprocess.run(
+        [sys.executable, "-m", "app.cli", "reconcile", "FC-00820"], capture_output=True, check=True
+    ).stdout
+    text = out.decode("utf-8")  # raises if cp1252 bytes were written
+    assert json.loads(text)["discrepancies"]
+    assert any(ord(char) > 127 for char in text)  # the output does contain accented text

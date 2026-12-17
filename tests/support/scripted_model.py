@@ -56,3 +56,18 @@ class ScriptedChatModel(BaseChatModel):
         **kwargs: Any,
     ) -> ChatResult:
         return self._generate(messages, stop, run_manager, **kwargs)
+
+
+class FailingChatModel(ScriptedChatModel):
+    """Chat model whose every generation raises the given error."""
+
+    error: Exception
+
+    def _generate(
+        self,
+        messages: list[BaseMessage],
+        stop: list[str] | None = None,
+        run_manager: Any = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        raise self.error

@@ -121,7 +121,16 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _force_utf8_output() -> None:
+    """Piped streams default to the locale encoding (cp1252 on Windows); force UTF-8."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    _force_utf8_output()
     args = _build_parser().parse_args(argv)
     settings = Settings()
     if args.command == "seed":

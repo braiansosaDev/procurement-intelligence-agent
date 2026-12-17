@@ -19,6 +19,10 @@ ERROR_MESSAGES: dict[str, str] = {
     "recursion_limit": (
         "La investigación superó el límite de pasos y se detuvo. Reformulá la consulta."
     ),
+    "llm_misconfigured": (
+        "El modelo de lenguaje no está bien configurado (clave, permisos o nombre del modelo). "
+        "Revisá la configuración."
+    ),
     "llm_unavailable": "El modelo de lenguaje no está disponible en este momento. Reintentá luego.",
     "internal_error": "Ocurrió un error interno. Reintentá o contactá a soporte.",
 }
@@ -64,6 +68,14 @@ def _public_error(code: str) -> dict[str, str]:
 def _classify(error: Exception, run_id: str) -> dict[str, str]:
     if isinstance(error, GraphRecursionError):
         return _public_error("recursion_limit")
+    if isinstance(
+        error,
+        openai.AuthenticationError | openai.PermissionDeniedError | openai.NotFoundError,
+    ):
+        logger.warning(
+            "Configuración del LLM inválida en el run %s: %s", run_id, type(error).__name__
+        )
+        return _public_error("llm_misconfigured")
     if isinstance(error, openai.APIError):
         logger.warning("Falla del LLM en el run %s: %s", run_id, type(error).__name__)
         return _public_error("llm_unavailable")
