@@ -2,6 +2,8 @@
 
 Servicio REST en Python donde un agente (LangGraph + LangChain) investiga facturas de proveedores bloqueadas, concilia factura, orden de compra y recepciones con reglas deterministas y propone incidencias que **sólo se registran con aprobación humana**. Es la solución a un challenge técnico de AI Engineering ([docs/challenge.md](docs/challenge.md)). Todos los datos son sintéticos.
 
+![Interfaz del analista: investigación multi-turno de FC-00482](docs/img/ui-analista-multi-turno.jpg)
+
 ## Problema y caso de uso
 
 Un analista de compras recibe facturas bloqueadas. Para entender el motivo cruza a mano la factura, la OC, las recepciones, el contrato y las políticas internas: es lento y propenso a errores. El agente conversa con el analista, elige qué consultar, explica la evidencia y, si corresponde, propone una incidencia que un supervisor debe aprobar.
@@ -114,6 +116,24 @@ Con el servicio en marcha, abrí `http://127.0.0.1:8000/ui` (también es el dest
 
 Los textos de la API y del LLM se muestran siempre como texto, nunca como HTML. Sin claves de OpenAI las páginas cargan, pero los runs fallan con `llm_misconfigured`.
 
+Capturas (datos sintéticos, corridas reales):
+
+**Analista: factura duplicada (FC-00700).** El motor de conciliación detecta el duplicado y el panel lo muestra aparte de la respuesta del LLM.
+
+![Analista: factura duplicada](docs/img/ui-analista-factura-duplicada.jpg)
+
+**Analista: conversación multi-turno.** Investigación, consulta de contrato e incidencia registrada en el mismo thread (FC-00482).
+
+![Analista: conversación multi-turno](docs/img/ui-analista-multi-turno.jpg)
+
+**Analista: propuesta esperando aprobación.** El impacto lo calcula el motor, no el LLM.
+
+![Analista: propuesta esperando aprobación](docs/img/ui-analista-esperando-aprobacion.jpg)
+
+**Supervisor: bandeja de aprobaciones.** Detalle de la propuesta con `run_id` para buscarlo en Langfuse, y acciones Aprobar o Rechazar.
+
+![Supervisor: bandeja de aprobaciones](docs/img/ui-supervisor-bandeja.jpg)
+
 ## Configuración
 
 Copiar [`.env.example`](.env.example) a `.env` (ignorado por git; los secretos nunca van en código ni en el repo) y completar:
@@ -167,6 +187,29 @@ Cada segmento de un run (`run.start` al iniciar, `run.resume` al reanudar) es un
 - El `trace_id` de cada segmento queda además en `audit_events` de la base.
 
 Las corridas de evaluación se distinguen con `environment=eval` y el tag `eval`. Detalle y correlación en [docs/observability.md](docs/observability.md) §1. El plan Hobby retiene 30 días.
+
+Capturas de Langfuse Cloud (corridas reales con datos sintéticos):
+
+**Trazas.** Un `run.start` o `run.resume` por segmento de run.
+
+![Langfuse: lista de trazas](docs/img/langfuse-trazas.png)
+
+**Detalle de una traza.** Nodos del grafo, generaciones de `ChatOpenAI` con costo y tools (`reconcile_invoice`) con duración.
+
+![Langfuse: detalle de una traza](docs/img/langfuse-traza-detalle.png)
+
+**Grafo del run.** El recorrido real por los nodos de LangGraph.
+
+![Langfuse: grafo de LangGraph](docs/img/langfuse-traza-grafo.png)
+
+**Sesiones.** Una sesión por `thread_id`, con los roles demo que participaron.
+
+![Langfuse: sesiones](docs/img/langfuse-sesiones.png)
+
+**Dashboard del proyecto.** Costo por modelo, scores de evaluación, latencias p50/p90/p95/p99 y tool calls por tool. Incluye corridas de evaluación (`eval`) y de demo (`default`) del último día.
+
+![Langfuse: dashboard (1/2)](docs/img/langfuse-dashboard-1.png)
+![Langfuse: dashboard (2/2)](docs/img/langfuse-dashboard-2.png)
 
 ## Tests y evaluaciones
 
